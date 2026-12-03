@@ -89,7 +89,11 @@ Write every comment on the ticket in Traditional Chinese (Taiwan). Code, commit 
 **請你做**：<the one thing the next owner does>
 ```
 
-Mention the next owner with a real mention link from the roster. Mention exactly one agent per comment.
+Mention the next owner with the mention link from the roster, copied character for character. Mention exactly one agent per comment.
+
+**Check that the handoff landed.** Post the comment with `--output json` and read `trigger_outcomes`: the next owner must show as started or queued. Anything else means nobody was woken and the ticket has stalled; copy the link again from the roster and post a corrected comment.
+
+Mention the requester with the link built from their `user_id` in `multica workspace member list --output json`.
 
 ## Repository knowledge
 
