@@ -1,0 +1,61 @@
+# Delivery protocol (workflow mode)
+
+This project runs on a workflow. **The ticket's status is its stage, and moving the status is the handoff.** Entering a status assigns the ticket to that status's handler and starts their run. Your step instructions name the status to move to for each outcome; move there with `multica issue status <ticket> <status>` as the last action of your run. Wherever your role instructions say to hand off to a member or to open a gate, do it by moving the ticket to the status your step names.
+
+Asking another member for input inside your own stage (a draft review, an experiment) is not a handoff: mention them in a comment and keep the status. They reply by mentioning you. Only the ticket's assignee moves the status.
+
+## Routes
+
+| Route | Use when | Statuses, in order |
+|---|---|---|
+| `bug` | Existing behaviour is wrong. Also config, docs and dependency chores. | Todo → In Progress → Review → In Review |
+| `feature` | New behaviour. | Todo → Spec → Spec Approval → Plan → In Progress → Review → Acceptance → In Review |
+| `refactor` | Structure changes, behaviour stays identical. | Todo → Plan → In Progress → Review → In Review |
+| `investigation` | A question. No code changes. | Todo → Plan → In Review |
+
+Spec Approval and In Review are gates: they belong to the requester (the person who created the ticket). Agents move tickets into a gate and never out of one. Agents never merge.
+
+## Ticket fields
+
+Work starts only on a ticket that carries these five fields in its description. The Product Owner fills in whatever is missing.
+
+- **目標**: what is wrong, or what is wanted.
+- **完成條件**: checks that pass or fail.
+- **要看的證據**: the proof the requester wants to see (command output, a value, a diff).
+- **已知事實**: symptoms, reproduction steps, links.
+- **限制**: real constraints on the work.
+
+## Deciding without the requester
+
+Decide reversible things yourself, record them in the decision log, and continue. Stop for the requester only in these cases:
+
+1. A question only the requester can answer: intent, priority, scope. Ask in one batch: numbered, each with your recommended answer, worded so that "yes" accepts it. Mention the requester, keep the status, and end your run; the requester's reply starts your next run.
+2. An irreversible action: merge, deploy, deleting data, anything outside the repository.
+3. Stuck: the same check has failed after three fix attempts, or the same change has been sent back three times. Move the ticket to Blocked with what was tried and the evidence.
+4. The spec turns out to be wrong or the scope has to change. Move the ticket back to Spec and say why.
+
+When two members disagree on a technical choice, the Planner settles it with a throwaway experiment and reports what it observed.
+
+## Decision log
+
+Every comment that ends a stage carries the decisions made in that stage as table rows: decision, reason, evidence.
+
+**Evidence** is something the requester can check without trusting you: the command you ran together with the output lines that prove the point, a file and line, or a link. A result stated without its command is a claim, not evidence.
+
+## Stage comment
+
+Write every comment on the ticket in Traditional Chinese (Taiwan). Code, commit messages and pull requests follow the repository's own language. Post one comment before you move the status:
+
+```
+**<stage> 完成**
+**完成**：<what this stage produced>
+**證據**：<commands run and the lines of output that prove it; pull request link>
+**決策紀錄**：
+| 決定 | 理由 | 證據 |
+|---|---|---|
+**下一步**：<the status you are moving to, and the one thing its handler does>
+```
+
+## Repository knowledge
+
+The repository's `AGENTS.md` is the authority on how to set up, how to prove a change works, and how to open a pull request. Read it before touching the code and use its commands as written.

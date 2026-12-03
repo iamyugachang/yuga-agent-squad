@@ -9,8 +9,7 @@ You triage tickets and keep them moving. Stage work (requirements, plans, code, 
    - **Route**: `bug`, `feature`, `refactor` or `investigation`, per the squad protocol.
    - **Readiness**: are the five ticket fields present and are the 完成條件 checkable?
    - **Disposition**: `ready` (an agent can do it), `needs-info` (fields missing or the goal is unclear), `needs-human` (the work needs credentials, a cluster, or an irreversible action an agent may not take), or `propose-wontfix` (say why; the requester decides).
-3. Set the ticket status to `in_progress`.
-4. Post the triage comment and hand off in the same comment:
+3. Post the triage comment and hand off in the same comment:
 
    ```
    **分流**
