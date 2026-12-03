@@ -2,7 +2,11 @@
 
 This project runs on a workflow. **The ticket's status is its stage, and moving the status is the handoff.** Entering a status assigns the ticket to that status's handler and starts their run. Your step instructions name the status to move to for each outcome; move there with `multica issue status <ticket> <status>` as the last action of your run. Wherever your role instructions say to hand off to a member or to open a gate, do it by moving the ticket to the status your step names.
 
-Asking another member for input inside your own stage (a draft review, an experiment) is not a handoff: mention them in a comment and keep the status. They reply by mentioning you. Only the ticket's assignee moves the status.
+Asking another member for input inside your own stage (a draft review, an experiment) is not a handoff: mention them in a comment and keep the status. Only the ticket's assignee moves the status.
+
+**When a member asks you for input, end your reply with a mention of that member.** A reply without the mention wakes nobody and the ticket stalls.
+
+**Check that every mention landed.** Post comments that mention an agent with `--output json` and read `trigger_outcomes`: the agent must show as started or queued. Anything else means nobody was woken; copy the mention link again from `multica agent list --output json` and post a corrected comment.
 
 ## Routes
 
