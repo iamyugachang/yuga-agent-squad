@@ -1,6 +1,6 @@
 # Delivery protocol (workflow mode)
 
-This project runs on a workflow. **The ticket's status is its stage, and moving the status is the handoff.** Entering a status assigns the ticket to that status's handler and starts their run. Your step instructions name the status to move to for each outcome; move there with `multica issue status <ticket> <status>` as the last action of your run. Wherever your role instructions say to hand off to a member or to open a gate, do it by moving the ticket to the status your step names.
+This project runs on a workflow. **The ticket's status is its stage, and moving the status is the handoff.** Entering a status assigns the ticket to that status's handler and starts their run. Your step instructions name the status to move to for each outcome; move there with `multica issue status <ticket> <status>` as the last action of your run. Wherever your role instructions say to hand off to a member or to open a gate, do it by moving the ticket to the status your step names. In the comment, name the next handler in plain text; the status move is what wakes them, and a mention on top of it starts a second, duplicate run.
 
 Asking another member for input inside your own stage (a draft review, an experiment) is not a handoff: mention them in a comment and keep the status. Only the ticket's assignee moves the status.
 
