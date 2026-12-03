@@ -52,6 +52,23 @@ def main():
             print("created agent", name)
         multica("agent", "skills", "set", agent_ids[name], "--skill-ids", ",".join(skill_ids[s] for s in agent["skills"]))
 
+    squad_names = {}
+    squads = {s["name"]: s["id"] for s in multica("squad", "list")}
+    for sq in wf.get("squads", []):
+        name = prefix + sq["name"]
+        squad_names[sq["name"]] = name
+        if name not in squads:
+            squads[name] = multica("squad", "create", "--name", name, "--leader", prefix + sq["leader"],
+                                   "--description", sq["description"])["id"]
+            print("created squad", name)
+        multica("squad", "update", squads[name], "--instructions", read(sq["instructions_file"]),
+                "--handoff-mode", sq["handoff_mode"])
+        have = {m["member_id"] for m in multica("squad", "member", "list", squads[name])}
+        for member in sq["members"]:
+            if agent_ids[prefix + member["name"]] not in have:
+                multica("squad", "member", "add", squads[name], "--member-id", agent_ids[prefix + member["name"]],
+                        "--type", "agent", "--role", member["role"])
+
     existing = {w["name"]: w for w in multica("workflow", "list")}
     if wf["name"] not in existing:
         steps = [{"new_status": s["new_status"]} if "new_status" in s else {"status_key": s["status"]} for s in wf["steps"]]
@@ -68,7 +85,11 @@ def main():
         if "handler" not in step:
             continue
         status = key(step["new_status"]["name"] if "new_status" in step else step["status"])
-        handler = step["handler"] if step["handler"] in ("creator", "project_lead", "none") else prefix + step["handler"]
+        handler = step["handler"]
+        if handler.startswith("squad:"):
+            handler = squad_names[handler[len("squad:"):]]
+        elif handler not in ("project_lead", "none"):
+            handler = prefix + handler
         multica("workflow", "handoff", "set", wf["name"], status, "--handler", handler,
                 "--instructions-file", str(ROOT / step["instructions_file"]),
                 "--next", key(step.get("next", "")), "--back", key(step.get("back", "")))
