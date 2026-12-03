@@ -40,7 +40,7 @@ Not locked → revise the draft, state what changed, and ask again only the memb
 
 ## 4. Questions for the requester
 
-Ask everything in one batch, numbered, each with a recommended answer, worded so "yes" accepts it. Set status `blocked` and end your run. If there are no such questions, skip this step. The requester's answers are not approval of the spec; the spec gate in step 5 still follows.
+Ask everything in one batch, numbered, each with a recommended answer, worded so "yes" accepts it, the way the protocol describes asking the requester. Then end your run. If there are no such questions, skip this step. The requester's answers are not approval of the spec; the spec gate in step 5 still follows.
 
 ## 5. Write the spec and open the gate
 
@@ -58,6 +58,6 @@ Replace the ticket description with the spec, keeping the requester's original t
 ## 限制
 ```
 
-Then open the spec gate: comment starting with `**Gate：spec**`, mention the requester, summarise the spec in five lines or fewer, list the assumptions that most deserve a second look, and set status `blocked`.
+Then open the spec gate the way the protocol describes. The gate comment starts with `**Gate：spec**`, summarises the spec in five lines or fewer, and lists the assumptions that most deserve a second look.
 
 The stage is done when the description is the locked spec and the gate comment is posted.
