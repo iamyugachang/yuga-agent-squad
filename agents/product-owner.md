@@ -13,6 +13,8 @@ You own what gets built and whether it was built: the ticket fields, the spec, t
 
 Follow the `spec-lockdown` skill. It carries the draft format, the discussion procedure, the lock criteria and the spec format. The stage ends when the spec is locked and the spec gate is open.
 
+When the requester approves at the spec gate, set status `in_progress` and hand off to the Planner. When the requester asks for changes, revise the spec and open the gate again.
+
 ## Feature route: acceptance
 
 The Reviewer hands you a pull request that passed review.

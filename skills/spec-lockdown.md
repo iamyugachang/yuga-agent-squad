@@ -15,7 +15,7 @@ Post one comment:
 **未決問題**：<numbered list>
 ```
 
-Then ask the Planner for a feasibility review in the same comment. When the Planner hands back, ask the Reviewer for a review. One member at a time.
+Then ask the Planner for a feasibility review in the same comment. When the Planner hands back, ask the Reviewer for a review. One member at a time. Both reviews come before any question to the requester, unless the draft cannot be written without the requester's answer.
 
 ## 2. Sort every open question
 
@@ -40,7 +40,7 @@ Not locked → revise the draft, state what changed, and ask again only the memb
 
 ## 4. Questions for the requester
 
-Ask everything in one batch, numbered, each with a recommended answer, worded so "yes" accepts it. Set status `blocked` and end your run. If there are no such questions, skip this step.
+Ask everything in one batch, numbered, each with a recommended answer, worded so "yes" accepts it. Set status `blocked` and end your run. If there are no such questions, skip this step. The requester's answers are not approval of the spec; the spec gate in step 5 still follows.
 
 ## 5. Write the spec and open the gate
 

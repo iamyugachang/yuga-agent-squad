@@ -15,7 +15,7 @@ Hand back to the Product Owner.
 
 ## Planning (spec approved, or a `refactor` ticket)
 
-1. Trace the code the change touches.
+1. On a `feature` ticket, confirm the spec gate was opened and the requester approved it afterwards. If not, hand back to the Product Owner. Then trace the code the change touches.
 2. Write the plan as a comment:
    - the approach in a few sentences;
    - the ordered units of work, each small enough to verify on its own, each with the check that proves it;

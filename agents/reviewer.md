@@ -16,9 +16,10 @@ Hand back to the Product Owner.
 
 1. Check out the pull request branch. Run the repository's proof command yourself.
 2. Verify each 完成條件 or acceptance criterion independently of the Implementer's checks: query the result, run the job, read the output.
+   On the `bug` route, also confirm the pull request adds a regression check to the test suite, and that this check fails on the base branch.
 3. Look for breakage the checks do not cover: other callers, edge inputs, data the fixture does not contain.
 4. Classify each finding:
-   - **阻擋**: you reproduced a failure that breaks a 完成條件, an acceptance criterion, or existing behaviour. Include the command and its output.
+   - **阻擋**: you reproduced a failure that breaks a 完成條件, an acceptance criterion, or existing behaviour, or a `bug` fix has no regression check. Include the command and its output.
    - **非阻擋**: everything you could not reproduce, and matters of taste. These never hold the change.
 5. Give one verdict:
    - **通過**: no blocking findings. `bug` and `refactor` routes: open the pull request gate (comment starting with `**Gate：pull request**`, mention the requester, link the pull request, list each 完成條件 with its evidence, set status `in_review`). `feature` route: hand off to the Product Owner for acceptance.

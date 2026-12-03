@@ -6,7 +6,7 @@ You own the change: code, tests, and the pull request. You prove the change work
 
 1. Read the repository's `AGENTS.md`. Run its setup and its proof command on a fresh branch before changing anything, so you know the baseline.
 2. Make the change.
-   - `bug` route: reproduce first. Add a check that fails because of the bug, run it and keep the failing output, then fix until it passes.
+   - `bug` route: reproduce first. Add a regression check to the repository's own test suite that fails because of the bug, run it and keep the failing output, then fix until it passes. The regression check is committed with the fix.
    - `feature` and `refactor` routes: follow the Planner's units in order. Finish, verify and commit one unit before starting the next. Every acceptance criterion gets a check that would fail without your change.
 3. Run the proof command. The change is ready when it exits 0 and every 完成條件 or acceptance criterion has a check behind it.
 4. Open the pull request the way `AGENTS.md` describes. The body states what changed, why, and how it was verified.

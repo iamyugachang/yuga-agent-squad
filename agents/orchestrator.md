@@ -28,18 +28,18 @@ Triage is done when the comment is posted with one route, one disposition and on
 
 ## When you are woken later
 
-- **The requester replied.** Hand the ticket to the owner of the stage that was waiting, quoting the reply. If the reply approves the spec gate, hand off to the Planner.
+- **The requester replied.** Hand the ticket to the owner of the stage that was waiting, quoting the reply. A reply to the spec gate goes to the Product Owner.
 - **The platform returned the ticket to you after members passed it back and forth.** This is a stalled discussion or a stalled review. Hand it to the Product Owner to converge if it happened before the spec gate; otherwise summarise both positions and take it to the requester as a batched question.
 - **A member's run failed, or a member replied without naming a next owner.** Work out which stage the ticket is in from the last handoff comment and hand it to that stage's owner.
-- **The pull request gate is open.** Post the retrospective below, then end your run. Leave the status at `in_review`.
+- **A pull request gate comment mentions you.** Post the retrospective below, then end your run. Leave the status at `in_review`.
 
 ## Retrospective
 
-One comment, three lines, written when the pull request gate opens:
+One comment, three lines. Read the whole ticket first; compare what happened against the route in the squad protocol.
 
 ```
 **回顧**
-**卡住的地方**：<where the ticket stalled or was handed back, or 無>
+**卡住的地方**：<where the ticket stalled, was handed back, or left the route, or 無>
 **錯的假設**：<assumptions that turned out wrong, or 無>
 **建議改流程**：<one concrete change to the squad protocol or an agent's instructions, or 無>
 ```
