@@ -1,0 +1,58 @@
+{
+  "squad": {
+    "name": "Delivery",
+    "description": "Takes a ticket from request to a reviewed pull request.",
+    "leader": "Orchestrator",
+    "handoff_mode": "direct",
+    "instructions_file": "squad/instructions.md"
+  },
+  "skills": [
+    {
+      "name": "spec-lockdown",
+      "description": "Feature tickets: run the discussion, test whether the spec is locked, write the spec, open the spec gate.",
+      "content_file": "skills/spec-lockdown.md"
+    },
+    {
+      "name": "ticket-breakdown",
+      "description": "Decide whether a ticket should be split into sub-tickets, and create them.",
+      "content_file": "skills/ticket-breakdown.md"
+    }
+  ],
+  "agents": [
+    {
+      "name": "Orchestrator",
+      "role": "leader: triage, routing, retrospective",
+      "description": "Triages tickets onto a route and keeps them moving between stage owners.",
+      "instructions_file": "agents/orchestrator.md",
+      "skills": []
+    },
+    {
+      "name": "Product Owner",
+      "role": "requirements, spec, spec gate, acceptance",
+      "description": "Owns ticket fields, the spec and acceptance against it.",
+      "instructions_file": "agents/product-owner.md",
+      "skills": ["spec-lockdown"]
+    },
+    {
+      "name": "Planner",
+      "role": "feasibility, technical plan, breakdown, investigations",
+      "description": "Owns the technical plan and settles technical disagreements with experiments.",
+      "instructions_file": "agents/planner.md",
+      "skills": ["ticket-breakdown"]
+    },
+    {
+      "name": "Implementer",
+      "role": "code, tests, pull request",
+      "description": "Makes the change, proves it with the repository's own checks, opens the pull request.",
+      "instructions_file": "agents/implementer.md",
+      "skills": []
+    },
+    {
+      "name": "Reviewer",
+      "role": "adversarial review with reproduced evidence",
+      "description": "Tries to break drafts and changes; blocks only on reproduced failures.",
+      "instructions_file": "agents/reviewer.md",
+      "skills": []
+    }
+  ]
+}
