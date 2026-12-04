@@ -45,7 +45,7 @@
     },
     {
       "name": "Reviewer",
-      "description": "Tries to break drafts and changes; blocks only on reproduced failures.",
+      "description": "Tries to break drafts and changes; blocks on reproduced failures and on cited contradictions with official docs.",
       "instructions_file": "agents/reviewer.md",
       "skills": ["knowledge-airflow"]
     }
