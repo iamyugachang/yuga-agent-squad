@@ -14,7 +14,7 @@ A large pull request is a reason to order the commits and write a review guide, 
 
 ## Creating sub-tickets
 
-Each sub-ticket is assigned to the squad and carries its own five ticket fields, with the acceptance criteria it covers copied from the spec. Start its description with `路線：bug` or `路線：feature` so triage is immediate.
+Create each sub-ticket in the same project with no assignee, so the workflow hands it to triage. It carries its own five ticket fields, with the acceptance criteria it covers copied from the spec. Start its description with `路線：bug` or `路線：feature` so triage is immediate.
 
 - Independent pieces: create them all with status `todo`.
 - Ordered pieces: give them `--stage 1`, `--stage 2`, ... and status `todo`; a later stage starts when the earlier one closes.

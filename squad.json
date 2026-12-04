@@ -1,11 +1,5 @@
 {
-  "squad": {
-    "name": "Delivery",
-    "description": "Takes a ticket from request to a reviewed pull request.",
-    "leader": "Orchestrator",
-    "handoff_mode": "direct",
-    "instructions_file": "squad/instructions.md"
-  },
+  "protocol_file": "workflow/protocol.md",
   "skills": [
     {
       "name": "spec-lockdown",
@@ -21,38 +15,64 @@
   "agents": [
     {
       "name": "Orchestrator",
-      "role": "leader: triage, routing, retrospective",
-      "description": "Triages tickets onto a route and keeps them moving between stage owners.",
+      "description": "Triages tickets onto a route and writes the retrospective.",
       "instructions_file": "agents/orchestrator.md",
       "skills": []
     },
     {
       "name": "Product Owner",
-      "role": "requirements, spec, spec gate, acceptance",
       "description": "Owns ticket fields, the spec and acceptance against it.",
       "instructions_file": "agents/product-owner.md",
       "skills": ["spec-lockdown"]
     },
     {
       "name": "Planner",
-      "role": "feasibility, technical plan, breakdown, investigations",
       "description": "Owns the technical plan and settles technical disagreements with experiments.",
       "instructions_file": "agents/planner.md",
       "skills": ["ticket-breakdown"]
     },
     {
       "name": "Implementer",
-      "role": "code, tests, pull request",
       "description": "Makes the change, proves it with the repository's own checks, opens the pull request.",
       "instructions_file": "agents/implementer.md",
       "skills": []
     },
     {
       "name": "Reviewer",
-      "role": "adversarial review with reproduced evidence",
       "description": "Tries to break drafts and changes; blocks only on reproduced failures.",
       "instructions_file": "agents/reviewer.md",
       "skills": []
     }
-  ]
+  ],
+  "squads": [
+    {
+      "name": "Spec",
+      "description": "Discussion and spec for feature tickets.",
+      "leader": "Product Owner",
+      "handoff_mode": "leader",
+      "instructions_file": "workflow/spec-squad.md",
+      "members": [
+        {"name": "Planner", "role": "feasibility review"},
+        {"name": "Reviewer", "role": "adversarial review"}
+      ]
+    }
+  ],
+  "workflow": {
+    "name": "Delivery",
+    "description": "Request to reviewed pull request, with a spec gate and a pull request gate.",
+    "steps": [
+      {"status": "backlog"},
+      {"status": "todo", "handler": "agent:Orchestrator", "instructions_file": "workflow/steps/todo.md", "next": "Spec"},
+      {"new_status": {"name": "Spec", "category": "started"}, "handler": "squad:Spec", "instructions_file": "workflow/steps/spec.md", "next": "Spec Approval"},
+      {"new_status": {"name": "Spec Approval", "category": "started"}, "handler": "project_lead", "instructions_file": "workflow/steps/spec-approval.md", "next": "Plan", "back": "Spec"},
+      {"new_status": {"name": "Plan", "category": "started"}, "handler": "agent:Planner", "instructions_file": "workflow/steps/plan.md", "next": "in_progress"},
+      {"status": "in_progress", "handler": "agent:Implementer", "instructions_file": "workflow/steps/in-progress.md", "next": "Review"},
+      {"new_status": {"name": "Review", "category": "started"}, "handler": "agent:Reviewer", "instructions_file": "workflow/steps/review.md", "next": "Acceptance", "back": "in_progress"},
+      {"new_status": {"name": "Acceptance", "category": "started"}, "handler": "agent:Product Owner", "instructions_file": "workflow/steps/acceptance.md", "next": "in_review", "back": "in_progress"},
+      {"status": "in_review", "handler": "project_lead", "instructions_file": "workflow/steps/in-review.md", "next": "done", "back": "in_progress"},
+      {"status": "blocked", "handler": "project_lead", "instructions_file": "workflow/steps/blocked.md"},
+      {"status": "done"},
+      {"status": "cancelled"}
+    ]
+  }
 }

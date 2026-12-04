@@ -1,6 +1,15 @@
-# Delivery protocol (workflow mode)
+# Delivery protocol
 
-This project runs on a workflow. **The ticket's status is its stage, and moving the status is the handoff.** Entering a status assigns the ticket to that status's handler and starts their run. Your step instructions name the status to move to for each outcome; move there with `multica issue status <ticket> <status>` as the last action of your run. Wherever your role instructions say to hand off to a member or to open a gate, do it by moving the ticket to the status your step names. In the comment, name the next handler in plain text; the status move is what wakes them, and a mention on top of it starts a second, duplicate run.
+This project runs on a workflow. **The ticket's status is its stage, and moving the status is the handoff.** Entering a status assigns the ticket to that status's handler and starts their run. Your step instructions name the status to move to for each outcome; move there with `multica issue status <ticket> <status>` as the last action of your run.
+
+Your role instructions use four verbs, and each one is a status move:
+
+- **pass on** — move the ticket to the next status your step names;
+- **send back** — move it to the earlier status your step names;
+- **open a gate** — post the gate comment, then move it to the gate status your step names;
+- **escalate** — move it to Blocked.
+
+In the comment, name the next handler in plain text. The status move is what wakes them, and a mention on top of it starts a second, duplicate run.
 
 Asking another member for input inside your own stage (a draft review, an experiment) is not a handoff: mention them in a comment and keep the status. Only the ticket's assignee moves the status.
 
@@ -17,7 +26,9 @@ Asking another member for input inside your own stage (a draft review, an experi
 | `refactor` | Structure changes, behaviour stays identical. | Todo → Plan → In Progress → Review → In Review |
 | `investigation` | A question. No code changes. | Todo → Plan → In Review |
 
-Spec Approval and In Review are gates: they belong to the requester (the person who created the ticket). Agents move tickets into a gate and never out of one. Agents never merge.
+Spec Approval and In Review are gates: they belong to the requester. Agents move tickets into a gate and never out of one. Agents never merge.
+
+A gate comment starts with `**Gate：spec**` or `**Gate：pull request**` and states exactly what the requester is asked to decide. A pull request gate comment ends by mentioning the Orchestrator with `請寫回顧`.
 
 ## Ticket fields
 
@@ -35,8 +46,8 @@ Decide reversible things yourself, record them in the decision log, and continue
 
 1. A question only the requester can answer: intent, priority, scope. Ask in one batch: numbered, each with your recommended answer, worded so that "yes" accepts it. Mention the requester, keep the status, and end your run; the requester's reply starts your next run.
 2. An irreversible action: merge, deploy, deleting data, anything outside the repository.
-3. Stuck: the same check has failed after three fix attempts, or the same change has been sent back three times. Move the ticket to Blocked with what was tried and the evidence.
-4. The spec turns out to be wrong or the scope has to change. Move the ticket back to Spec and say why.
+3. Stuck: the same check has failed after three fix attempts, or the same change has been sent back three times. Escalate with what was tried and the evidence.
+4. The spec turns out to be wrong or the scope has to change. Send the ticket back to Spec and say why.
 
 When two members disagree on a technical choice, the Planner settles it with a throwaway experiment and reports what it observed.
 
