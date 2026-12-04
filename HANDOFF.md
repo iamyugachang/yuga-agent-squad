@@ -11,7 +11,7 @@ The previous version had five agents. This one has six. Statuses, routes and the
 - **Component docs.** A project's `AGENTS.md` may carry a component table: which version of each external system the project runs, and where the official docs for that version are. Agents consult them when unsure. A cited passage counts as evidence, and the Reviewer may block a change that contradicts one without reproducing a failure.
 - **Knowledge packs** for Airflow, Spark and Trino. Each says how to find things in that component's docs and carries a checklist of behaviour that differs between versions. The Architect, Planner, Implementer and Reviewer have them. The triage comment gained a `知識包` line naming the components a ticket touches.
 - **`sync.py`** now syncs files attached to a skill (each pack's checklist) and removes squad members that `squad.json` no longer lists. See "Requirements that changed".
-- **Test tickets** 08 to 19 and `eval/run.py` are new.
+- **Test tickets** 08 to 19 are new.
 
 ## State of this version
 
@@ -147,7 +147,7 @@ For each component the project uses, import the upstream repository at the tag o
 
 - One row per component. When the version is upgraded, this row is the only place to change.
 - A component whose docs live in a separate website repository (Doris, RabbitMQ) has no tag per release there. Import that repository's default branch and point the docs path at the versioned directory for the deployed version.
-- A component with no knowledge pack still benefits from being listed. The protocol tells agents to consult the docs of every component in the table; a pack only adds directions and a checklist, and exists today for Airflow, Spark and Trino.
+- A component with no knowledge pack still benefits from being listed. The protocol tells agents to consult the docs of any component in the table when they are unsure; a pack only adds directions and a checklist, and exists today for Airflow, Spark and Trino.
 - A component whose docs are not there yet is left out of the table. Tickets run as before.
 
 Where the docs are, per component. Each location was checked read-only against the public repository on 2026-12-04, by listing the path at an old and a recent tag.

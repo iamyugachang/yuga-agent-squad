@@ -36,7 +36,7 @@ A project's `AGENTS.md` may carry a component table: for each external system th
 
     | Component | Version | Docs path | Conventions file |
 
-Agents consult those docs when they are unsure how a component behaves at that version. A knowledge pack in `knowledge/<component>/` adds directions for finding things in one component's docs and a checklist of behaviour that differs between versions. Packs exist for Airflow, Spark and Trino; a component without one is still worth listing. Versions and paths are never written in this repository. `HANDOFF.md` says where each component's docs are upstream.
+Agents consult those docs when they are unsure how a component behaves at that version. A knowledge pack in `knowledge/<component>/` adds directions for finding things in one component's docs and a checklist of behaviour that differs between versions. Packs exist for Airflow, Spark and Trino; a component without one is still worth listing. A project's versions and docs paths go in its own table, never in this repository. `HANDOFF.md` says where each component's docs are upstream.
 
 ## Using it in a project
 
