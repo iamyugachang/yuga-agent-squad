@@ -1,8 +1,8 @@
 # yuga-agent-squad
 
-Configuration for five Multica agents that take a ticket from request to a reviewed pull request: an Orchestrator, a Product Owner, a Planner, an Implementer and a Reviewer.
+Configuration for six Multica agents that take a ticket from request to a reviewed pull request: an Orchestrator, a Product Owner, an Architect, a Planner, an Implementer and a Reviewer.
 
-A Multica project workflow drives the stages: the ticket's status is its stage, and moving the status hands the ticket to the next agent. Two statuses are gates that belong to a person: Spec Approval and In Review. Inside the Spec status, a small squad led by the Product Owner discusses the request with the Planner and the Reviewer.
+A Multica project workflow drives the stages: the ticket's status is its stage, and moving the status hands the ticket to the next agent. Two statuses are gates that belong to a person: Spec Approval and In Review. Inside the Spec status, a small squad led by the Product Owner discusses the request with the Architect and the Reviewer.
 
 This repository is the single place this configuration is edited. A Multica workspace receives it through `sync.py`, one way.
 
@@ -26,7 +26,7 @@ Needs Python 3 (standard library only), a logged-in `multica` CLI, and workspace
     python3 sync.py                         # show what would change
     python3 sync.py --apply --runtime omp   # make the changes
 
-`--runtime` (and optionally `--model`) is used only when an agent is created. An existing agent keeps its runtime, model and environment variables; set those in the workspace. Agents with the names in `squad.json` have their description and instructions replaced. Nothing is deleted.
+`--runtime` (and optionally `--model`) is used only when an agent is created. An existing agent keeps its runtime, model and environment variables; set those in the workspace. Agents with the names in `squad.json` have their description and instructions replaced. A squad's agent members are made equal to `squad.json`: an agent that is not listed there is removed from the squad. Nothing else is deleted.
 
 ## Using it in a project
 

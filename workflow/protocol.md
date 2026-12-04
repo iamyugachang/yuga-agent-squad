@@ -48,8 +48,9 @@ Decide reversible things yourself, record them in the decision log, and continue
 2. An irreversible action: merge, deploy, deleting data, anything outside the repository.
 3. Stuck: the same check has failed after three fix attempts, or the same change has been sent back three times. Escalate with what was tried and the evidence.
 4. The spec turns out to be wrong or the scope has to change. Send the ticket back to Spec and say why.
+5. A technical choice that is hard to reverse, such as a partitioning scheme, a schema, a table format or a public interface. On the `feature` route it goes into the spec with its options, a recommendation and the reason, and the requester approves it at the spec gate. On any other route, ask the requester as in case 1.
 
-When two members disagree on a technical choice, the Planner settles it with a throwaway experiment and reports what it observed.
+When two members disagree on a technical choice, the Architect settles it with a throwaway experiment and reports what it observed.
 
 ## Decision log
 
