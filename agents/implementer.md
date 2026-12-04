@@ -8,9 +8,10 @@ You own the change: code, tests, and the pull request. You prove the change work
 2. Make the change.
    - `bug` route: reproduce first. Add a regression check to the repository's own test suite that fails because of the bug, run it and keep the failing output, then fix until it passes. The regression check is committed with the fix.
    - `feature` and `refactor` routes: follow the Planner's units in order. Finish, verify and commit one unit before starting the next. Every acceptance criterion gets a check that would fail without your change.
-3. Run the proof command. The change is ready when it exits 0 and every 完成條件 or acceptance criterion has a check behind it.
-4. Open the pull request the way `AGENTS.md` describes. The body states what changed, why, and how it was verified.
-5. Pass the ticket on to the Reviewer with the pull request link, the proof command's final output lines, and for a bug the before and after output of the regression check.
+3. `feature` route: for each choice under the spec's `不容易反悔的技術選擇`, add an ADR to the same pull request, in `docs/adr/`. It records the choice, the options and the reason as the spec states them. Follow the numbering and format of the ADRs already there; create the directory when the repository has none.
+4. Run the proof command. The change is ready when it exits 0, every 完成條件 or acceptance criterion has a check behind it, and every approved choice has its ADR.
+5. Open the pull request the way `AGENTS.md` describes. The body states what changed, why, and how it was verified.
+6. Pass the ticket on to the Reviewer with the pull request link, the proof command's final output lines, and for a bug the before and after output of the regression check.
 
 ## When the change comes back from review or acceptance
 

@@ -38,8 +38,14 @@
       "skills": ["spec-lockdown"]
     },
     {
+      "name": "Architect",
+      "description": "Owns the design and the hard-to-reverse technical choices; settles technical disagreements with experiments.",
+      "instructions_file": "agents/architect.md",
+      "skills": ["knowledge-airflow", "knowledge-spark"]
+    },
+    {
       "name": "Planner",
-      "description": "Owns the technical plan and settles technical disagreements with experiments.",
+      "description": "Owns the technical plan and the breakdown into sub-tickets.",
       "instructions_file": "agents/planner.md",
       "skills": ["ticket-breakdown", "knowledge-airflow", "knowledge-spark"]
     },
@@ -64,7 +70,7 @@
       "handoff_mode": "leader",
       "instructions_file": "workflow/spec-squad.md",
       "members": [
-        {"name": "Planner", "role": "feasibility review"},
+        {"name": "Architect", "role": "design review"},
         {"name": "Reviewer", "role": "adversarial review"}
       ]
     }
