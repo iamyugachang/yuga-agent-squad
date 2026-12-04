@@ -1,6 +1,6 @@
 # Airflow knowledge pack
 
-Consult this when a ticket's 知識包 line names Airflow and you face a design or planning question about what the project's version of Airflow can and cannot do. It is a reference, not a required step: for behaviour you can run and observe at that version, running it is enough.
+Consult this when a ticket's 知識包 line names Airflow and you have a question, at any stage, about what the project's version of Airflow can and cannot do. It is a reference, not a required step: for behaviour you can run and observe at that version, running it is enough.
 
 It holds two things: how to find the official Airflow docs for the project's version, and a checklist of behaviour that differs between versions (`checklist.md`, attached to this skill).
 

@@ -13,19 +13,19 @@
     },
     {
       "name": "knowledge-airflow",
-      "description": "Airflow knowledge pack, for design and planning questions about what the project's version can and cannot do: how to find its official docs, and a checklist of behaviour that differs between versions.",
+      "description": "Airflow knowledge pack, for questions at any stage about what the project's version can and cannot do: how to find its official docs, and a checklist of behaviour that differs between versions.",
       "content_file": "knowledge/airflow/skill.md",
       "files": {"checklist.md": "knowledge/airflow/checklist.md"}
     },
     {
       "name": "knowledge-spark",
-      "description": "Spark knowledge pack, for design and planning questions about what the project's version can and cannot do: how to find its official docs, and a checklist of behaviour that differs between versions.",
+      "description": "Spark knowledge pack, for questions at any stage about what the project's version can and cannot do: how to find its official docs, and a checklist of behaviour that differs between versions.",
       "content_file": "knowledge/spark/skill.md",
       "files": {"checklist.md": "knowledge/spark/checklist.md"}
     },
     {
       "name": "knowledge-trino",
-      "description": "Trino knowledge pack, for design and planning questions about what the project's version can and cannot do: how to find its official docs, and a checklist of behaviour that differs between versions.",
+      "description": "Trino knowledge pack, for questions at any stage about what the project's version can and cannot do: how to find its official docs, and a checklist of behaviour that differs between versions.",
       "content_file": "knowledge/trino/skill.md",
       "files": {"checklist.md": "knowledge/trino/checklist.md"}
     }
