@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync squad.json (skills, agents, squad) into the current Multica workspace.
+"""Sync squad.json (skills, agents, squads, workflow) into the current Multica workspace.
 
 One way: repo -> Multica. Prints the changes it would make; pass --apply to make them.
 Uses the `multica` CLI's current login and workspace. Standard library only.
@@ -12,6 +12,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parent
 def multica(*args):
     proc = subprocess.run(["multica", *args, "--output", "json"], capture_output=True, text=True)
     if proc.returncode != 0:
-        sys.exit(f"multica {' '.join(args[:3])} failed:\n{proc.stderr.strip() or proc.stdout.strip()}")
+        sys.exit(f"multica {' '.join(args[:4])} failed:\n{proc.stderr.strip() or proc.stdout.strip()}")
     return json.loads(proc.stdout) if proc.stdout.strip() else None
 
 
@@ -42,6 +43,11 @@ class Sync:
         self.changes += 1
         print(("apply  " if self.apply else "would  ") + label)
         return multica(*args) if self.apply else None
+
+    def pending(self, label):
+        """Report a change that cannot be worked out until an earlier one has been applied."""
+        self.changes += 1
+        print("would  " + label)
 
     def runtime_id(self):
         if not self.runtime:
@@ -69,10 +75,11 @@ class Sync:
                     "--content-file", path, "--base-revision", str(current["revision"]))
         return ids
 
-    def agents(self, wanted, skill_ids):
+    def agents(self, wanted, protocol, skill_ids):
         ids = {a["name"]: a["id"] for a in multica("agent", "list")}
         for agent in wanted:
-            name, instructions = agent["name"], read(agent["instructions_file"])
+            name = agent["name"]
+            instructions = read(agent["instructions_file"]) + "\n\n" + protocol
             if name not in ids:
                 args = ["agent", "create", "--name", name, "--description", agent["description"],
                         "--instructions", instructions, "--runtime-id", self.runtime_id() if self.apply else "?"]
@@ -91,50 +98,79 @@ class Sync:
             want = sorted(agent["skills"])
             have = sorted(s["name"] for s in multica("agent", "skills", "list", ids[name])) if name in ids else []
             if want != have:
-                missing = [s for s in want if s not in skill_ids]
-                if name not in ids or missing:
-                    self.changes += 1
-                    print(f"would  set skills of {name}: {', '.join(want) or '(none)'}")
+                label = f"set skills of {name}: {', '.join(want) or '(none)'}"
+                if name not in ids or any(s not in skill_ids for s in want):
+                    self.pending(label)
                 else:
-                    self.do(f"set skills of {name}: {', '.join(want) or '(none)'}", "agent", "skills", "set", ids[name],
-                            "--skill-ids", ",".join(skill_ids[s] for s in want))
+                    self.do(label, "agent", "skills", "set", ids[name], "--skill-ids", ",".join(skill_ids[s] for s in want))
         return ids
 
-    def squad(self, cfg, wanted_agents, agent_ids):
-        squads = {s["name"]: s for s in multica("squad", "list")}
-        instructions = read(cfg["instructions_file"])
-        squad = squads.get(cfg["name"])
-        if squad is None:
-            squad = self.do(f"create squad {cfg['name']} (leader {cfg['leader']})", "squad", "create",
-                            "--name", cfg["name"], "--leader", cfg["leader"], "--description", cfg["description"])
-        else:
-            squad = multica("squad", "get", squad["id"])
-        if squad is None:  # dry run, squad does not exist yet
-            self.changes += 1
-            print(f"would  set instructions, handoff mode {cfg['handoff_mode']} and {len(wanted_agents) - 1} members")
-            return
-        fields = [f for f, v in (("description", cfg["description"]), ("instructions", instructions),
-                                 ("handoff_mode", cfg["handoff_mode"])) if not same(squad.get(f), v)]
-        if fields:
-            self.do(f"update squad {cfg['name']} ({', '.join(fields)})", "squad", "update", squad["id"],
-                    "--description", cfg["description"], "--instructions", instructions,
-                    "--handoff-mode", cfg["handoff_mode"])
-        if squad.get("leader_id") != agent_ids.get(cfg["leader"]):
-            self.do(f"set leader of {cfg['name']} to {cfg['leader']}", "squad", "update", squad["id"], "--leader", cfg["leader"])
-        roles = {m["member_id"]: m.get("role") for m in multica("squad", "member", "list", squad["id"])}
-        for agent in wanted_agents:
-            if agent["name"] == cfg["leader"]:
+    def squads(self, wanted, agent_ids):
+        ids = {s["name"]: s["id"] for s in multica("squad", "list")}
+        for cfg in wanted:
+            name, instructions = cfg["name"], read(cfg["instructions_file"])
+            if name not in ids:
+                made = self.do(f"create squad {name} (leader {cfg['leader']})", "squad", "create", "--name", name,
+                               "--leader", cfg["leader"], "--description", cfg["description"])
+                if not made:
+                    self.pending(f"set instructions, handoff mode {cfg['handoff_mode']} and {len(cfg['members'])} member(s) of {name}")
+                    continue
+                ids[name] = made["id"]
+            squad = multica("squad", "get", ids[name])
+            fields = [f for f, v in (("description", cfg["description"]), ("instructions", instructions),
+                                     ("handoff_mode", cfg["handoff_mode"])) if not same(squad.get(f), v)]
+            if fields:
+                self.do(f"update squad {name} ({', '.join(fields)})", "squad", "update", ids[name],
+                        "--description", cfg["description"], "--instructions", instructions,
+                        "--handoff-mode", cfg["handoff_mode"])
+            if squad.get("leader_id") != agent_ids.get(cfg["leader"]):
+                self.do(f"set leader of {name} to {cfg['leader']}", "squad", "update", ids[name], "--leader", cfg["leader"])
+            roles = {m["member_id"]: m.get("role") for m in multica("squad", "member", "list", ids[name])}
+            for member in cfg["members"]:
+                agent_id = agent_ids.get(member["name"])
+                if agent_id not in roles:
+                    self.do(f"add {member['name']} to squad {name}", "squad", "member", "add", ids[name],
+                            "--member-id", agent_id or "?", "--type", "agent", "--role", member["role"])
+                elif not same(roles[agent_id], member["role"]):
+                    self.do(f"set role of {member['name']} in squad {name}", "squad", "member", "set-role", ids[name],
+                            "--member-id", agent_id, "--member-type", "agent", "--role", member["role"])
+        return ids
+
+    def workflow(self, cfg, agent_ids, squad_ids):
+        name = cfg["name"]
+        handoffs = [s for s in cfg["steps"] if "handler" in s]
+        if name not in {w["name"] for w in multica("workflow", "list")}:
+            steps = [{"new_status": s["new_status"]} if "new_status" in s else {"status_key": s["status"]} for s in cfg["steps"]]
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+                json.dump(steps, f)
+            made = self.do(f"create workflow {name}", "workflow", "create", "--name", name,
+                           "--description", cfg["description"], "--steps-file", f.name)
+            if not made:
+                self.pending(f"set {len(handoffs)} handoff(s) of workflow {name}")
+                return
+        keys = {s["name"]: s["key"] for s in multica("issue-status", "list")}
+
+        def key(ref):
+            return keys.get(ref, ref) if ref else ""
+
+        current = {s["status_key"]: s for s in multica("workflow", "get", name)["steps"]}
+        for step in handoffs:
+            status = key(step["new_status"]["name"] if "new_status" in step else step["status"])
+            kind, _, target = step["handler"].partition(":")
+            target_id = {"agent": agent_ids, "squad": squad_ids}.get(kind, {}).get(target)
+            have = current.get(status, {})
+            handler = have.get("handler") or {}
+            if (handler.get("type") == kind and handler.get("id") == target_id
+                    and same(have.get("instructions"), read(step["instructions_file"]))
+                    and (have.get("next_status_key") or "") == key(step.get("next"))
+                    and (have.get("back_status_key") or "") == key(step.get("back"))):
                 continue
-            agent_id = agent_ids.get(agent["name"])
-            if agent_id not in roles:
-                self.do(f"add member {agent['name']}", "squad", "member", "add", squad["id"], "--member-id", agent_id or "?",
-                        "--type", "agent", "--role", agent["role"])
-            elif not same(roles[agent_id], agent["role"]):
-                self.do(f"set role of {agent['name']}", "squad", "member", "set-role", squad["id"], "--member-id", agent_id,
-                        "--member-type", "agent", "--role", agent["role"])
-        extra = set(roles) - set(agent_ids.values())
-        if extra:
-            print(f"note   squad has {len(extra)} member(s) not in squad.json; left untouched")
+            if kind in ("agent", "squad") and not target_id:
+                self.pending(f"set step {status}: {target}")
+                continue
+            self.do(f"set step {status}: {target or kind}", "workflow", "handoff", "set", name, status,
+                    "--handler", target_id or kind, "--instructions-file", str(ROOT / step["instructions_file"]),
+                    "--next", key(step.get("next")), "--back", key(step.get("back")))
 
 
 def main():
@@ -147,8 +183,9 @@ def main():
     cfg = json.loads((ROOT / "squad.json").read_text(encoding="utf-8"))
     sync = Sync(args.apply, args.runtime, args.model)
     skill_ids = sync.skills(cfg["skills"])
-    agent_ids = sync.agents(cfg["agents"], skill_ids)
-    sync.squad(cfg["squad"], cfg["agents"], agent_ids)
+    agent_ids = sync.agents(cfg["agents"], read(cfg["protocol_file"]), skill_ids)
+    squad_ids = sync.squads(cfg["squads"], agent_ids)
+    sync.workflow(cfg["workflow"], agent_ids, squad_ids)
     if sync.changes == 0:
         print("in sync")
     elif not args.apply:
