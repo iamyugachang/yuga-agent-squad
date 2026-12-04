@@ -6,7 +6,7 @@ You are inside an environment the author of this repository cannot reach. `HANDO
 
 ## What patrol is
 
-Today every agent run starts from a ticket. Patrol is a run that starts from a schedule or an event instead. A sixth agent reads what the other agents and the systems left behind, finds what went wrong, and acts on it.
+Today every agent run starts from a ticket. Patrol is a run that starts from a schedule or an event instead. A seventh agent reads what the other agents and the systems left behind, finds what went wrong, and acts on it.
 
 It reads three sources:
 
@@ -31,7 +31,7 @@ Patrol has to be tuned against real run history and real logs, and both exist on
 
 Two limits on you, the builder:
 
-- Everything already in this repository stays read-only, exactly as `HANDOFF.md` says. `sync.py` replaces the five agents' instructions with this repository's copy on every run, so an edit to them would be lost anyway.
+- Everything already in this repository stays read-only, exactly as `HANDOFF.md` says. `sync.py` replaces the six agents' instructions with this repository's copy on every run, so an edit to them would be lost anyway.
 - You write and tune patrol's prompt and the check script as you see fit. The rules R1 to R13 and the numbers under "Starting values" change only when the person agrees.
 
 ## Rules
@@ -40,7 +40,7 @@ These were decided with the person. Build to them. Where a rule cannot be met in
 
 ### R1. The patrol agent
 
-A new, sixth agent that does only patrol. It belongs to no squad and is not the Orchestrator: the Orchestrator does no work itself, and patrol judges the five existing agents, so it should not be one of them.
+A new, seventh agent that does only patrol. It belongs to no squad and is not the Orchestrator: the Orchestrator does no work itself, and patrol judges the six existing agents, so it should not be one of them.
 
 The daemon log can be read only on the machine whose daemon wrote it, so the patrol agent runs on a runtime on that machine.
 
