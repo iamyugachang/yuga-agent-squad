@@ -22,6 +22,12 @@
       "description": "Spark knowledge pack: how to find the official docs for the project's version, and a checklist of behaviour that differs between versions.",
       "content_file": "knowledge/spark/skill.md",
       "files": {"checklist.md": "knowledge/spark/checklist.md"}
+    },
+    {
+      "name": "knowledge-trino",
+      "description": "Trino knowledge pack: how to find the official docs for the project's version, and a checklist of behaviour that differs between versions.",
+      "content_file": "knowledge/trino/skill.md",
+      "files": {"checklist.md": "knowledge/trino/checklist.md"}
     }
   ],
   "agents": [
@@ -47,19 +53,19 @@
       "name": "Planner",
       "description": "Owns the technical plan and the breakdown into sub-tickets.",
       "instructions_file": "agents/planner.md",
-      "skills": ["ticket-breakdown", "knowledge-airflow", "knowledge-spark"]
+      "skills": ["ticket-breakdown", "knowledge-airflow", "knowledge-spark", "knowledge-trino"]
     },
     {
       "name": "Implementer",
       "description": "Makes the change, proves it with the repository's own checks, opens the pull request.",
       "instructions_file": "agents/implementer.md",
-      "skills": ["knowledge-airflow", "knowledge-spark"]
+      "skills": ["knowledge-airflow", "knowledge-spark", "knowledge-trino"]
     },
     {
       "name": "Reviewer",
       "description": "Tries to break drafts and changes; blocks on reproduced failures and on cited contradictions with official docs.",
       "instructions_file": "agents/reviewer.md",
-      "skills": ["knowledge-airflow", "knowledge-spark"]
+      "skills": ["knowledge-airflow", "knowledge-spark", "knowledge-trino"]
     }
   ],
   "squads": [
