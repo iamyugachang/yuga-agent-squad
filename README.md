@@ -18,6 +18,7 @@ This repository is the single place this configuration is edited. A Multica work
 - `eval/run.py` — opens those tickets in a project, stands in for the requester, and reports how each one went
 - `sync.py` — applies all of it to the current Multica workspace
 - `HANDOFF.md` — instructions for the agent that applies this inside another environment
+- `HANDOFF-patrol.md` — instructions for that agent to build patrol, a scheduled agent that reads run history and logs, inside that environment
 
 ## Sync
 
