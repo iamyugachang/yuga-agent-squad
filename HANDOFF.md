@@ -4,20 +4,28 @@ You are picking this repository up inside an environment its author cannot reach
 
 ## State of this version
 
-Draft. It was exercised on a local Multica v0.13.0 with a small sample repository (an Airflow DAG plus a dbt project) and three fixed tickets in `eval/tickets/`.
+Draft. It was exercised on a local Multica v0.13.0 with a small sample repository (an Airflow DAG plus a dbt project) and three fixed tickets in `eval/tickets/`: a small bug, a small feature, and a deliberately vague request.
 
-Verified locally:
+There are two variants. **The workflow variant is the recommended one.**
+
+Verified locally for the workflow variant (`workflow/`), with the Spec status handled by a squad:
+
+- All three tickets reached a pull request in two consecutive rounds. Nobody had to unstick a ticket, and each ticket's status history matched its route exactly.
+- Every pull request passed the sample repository's tests when re-run on its branch; the bug fix and the feature were also checked against independently computed values.
+- The person acted only where planned: answering batched questions, approving the spec by moving the ticket to Plan, and reviewing the pull request.
+
+Verified locally for the squad variant (`sync.py`):
 
 - `sync.py` creates and updates the skills, agents and squad; a second dry run reports `in sync`.
-- Squad variant: a bug ticket and a feature ticket each reached a pull request that passed the sample repository's tests, with a spec gate on the feature ticket.
-- Workflow variant: a bug ticket reached a pull request that passed the tests; two feature tickets followed the statuses in order as far as they ran.
+- Tickets reached pull requests, but the order of stages depends on each agent choosing the next one. A spec gate was skipped once, and a mistyped agent ID in a mention stalled a ticket once.
 
 Not verified:
 
-- Either variant running all three tickets twice in a row without a person having to unstick it. That is the bar for calling this version stable.
-- The workflow variant with the `Spec` status handled by a squad (the current `workflow/workflow.json`). The configuration applies; no ticket has run through it.
 - The `refactor` and `investigation` routes.
-- Any model other than the two it was run on. Weaker models were seen to mistype agent IDs in mention links.
+- A repository of real size, or any stack other than Python and dbt.
+- Models other than the three it was run on. A weaker model mistyped agent IDs in mention links; in the workflow variant that can only affect the discussion inside the Spec status.
+- A person rejecting at a gate. Every gate was approved.
+- `workflow/apply.py` is a prototype: it always writes, has no dry run, and prefixes agent names with `WF `.
 
 ## What you may change
 
@@ -28,13 +36,11 @@ Everything that needs knowledge of the environment is the local layer, and that 
 ## Steps
 
 1. **Record the environment.** Answer every item in the checklist below before changing anything.
-2. **Dry run.** `python3 sync.py` and show the output to the person you work for. Agents and a squad with the same names as in `squad.json` will have their description and instructions replaced; nothing else is touched or deleted. If the existing agents have other names, stop and ask which should be replaced.
-3. **Apply** after they confirm: `python3 sync.py --apply --runtime <provider>`. Then set each agent's model and environment variables in the workspace.
+2. **Dry run.** `python3 sync.py` and show the output to the person you work for. It creates the skills and the squad variant's agents; agents and a squad with the same names as in `squad.json` will have their description and instructions replaced. Nothing else is touched or deleted. If the existing agents have other names, stop and ask which should be replaced.
+3. **Apply** after they confirm: `python3 sync.py --apply --runtime <provider>`, then `python3 workflow/apply.py --runtime <provider>` for the workflow variant (needs workspace admin rights; it creates agents prefixed `WF `, a `WF Spec` squad and a `Delivery` workflow). Set each agent's model and environment variables in the workspace. Attach the workflow to a project with `multica project workflow set <project> Delivery`, and set that project's lead to the person who approves specs and reviews merge requests: the two gate statuses are handed to the project lead.
 4. **Prepare one real project.** Its `AGENTS.md` must state: how to set up, the one command that proves a change works, and how to open a merge request without merging it. The agents read these three things and nothing else about the project is assumed.
-5. **Run the three tickets** in `eval/tickets/`, rewritten for that project: one small bug, one small feature, one deliberately vague request. Assign each to the squad, not to an agent.
+5. **Run the three tickets** in `eval/tickets/`, rewritten for that project: one small bug, one small feature, one deliberately vague request. Create each in the project with status Todo and no assignee; the workflow hands it to the first agent.
 6. **Measure and report** using the format below.
-
-The workflow variant (`python3 workflow/apply.py --runtime <provider>`) is experimental and needs workspace admin rights. Apply it only if the person you work for asks for it.
 
 ## Checklist
 

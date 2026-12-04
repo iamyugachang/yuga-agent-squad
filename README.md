@@ -12,7 +12,7 @@ This repository is the single place this configuration is edited. A Multica work
 - `skills/*.md` — procedures an agent loads when a ticket needs them
 - `eval/tickets/` — fixed tickets for checking a change to the above
 - `sync.py` — applies all of it to the current Multica workspace
-- `workflow/` — an experimental variant that drives the stages with a Multica project workflow instead of squad handoffs; `workflow/apply.py` applies it
+- `workflow/` — the recommended variant: a Multica project workflow drives the stages and gates, and a small squad handles the discussion inside the Spec status; `workflow/apply.py` applies it (prototype, no dry run yet)
 - `HANDOFF.md` — instructions for the agent that applies this inside another environment
 
 ## Sync
