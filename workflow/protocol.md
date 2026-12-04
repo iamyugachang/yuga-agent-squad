@@ -66,7 +66,6 @@ Write every comment on the ticket in Traditional Chinese (Taiwan). Code, commit 
 **<stage> 完成**
 **完成**：<what this stage produced>
 **證據**：<commands run and the lines of output that prove it; pull request link>
-**未查證**：<claims about a component for which you found no passage in its official docs, or 無>
 **決策紀錄**：
 | 決定 | 理由 | 證據 |
 |---|---|---|
@@ -79,9 +78,8 @@ The repository's `AGENTS.md` is the authority on how to set up, how to prove a c
 
 ## Components
 
-A component is an external system the project depends on, such as a scheduler or a query engine. The repository's `AGENTS.md` may carry a component table: name, version, docs path, conventions file.
+A component is an external system the project depends on, such as a scheduler or a query engine. The repository's `AGENTS.md` may carry a component table. For each component it gives the version, where the official docs for that version are, and an optional conventions file.
 
-- **Cite the docs.** When the table gives a docs path for a component, every claim you make about that component's behaviour carries the file and line of the passage that states it, in the official docs or the source at that path: `<file relative to the docs path>:<line>`. Read the passage there before you write the claim; what you remember may describe another version. This holds for every component in the table, with or without a knowledge pack.
-- **A citation is evidence.** A change that contradicts a cited passage is a blocking finding, and it needs no reproduction.
-- **未查證.** When you find no passage for a claim, keep the claim, mark it `未查證`, and list it on the `**未查證**` line of your stage comment. The ticket moves on as usual. The Reviewer gathers every 未查證 claim on the ticket into the pull request gate comment. On the `feature` route the Product Owner opens that gate and repeats the Reviewer's list in it.
-- **Knowledge packs.** The triage comment's `**知識包**` line names the components this ticket touches; the Planner may add to it in the plan comment. For each component named, follow the `knowledge-<component>` skill when you have one, and read the conventions file when the table names one.
+- **Consult them when you are unsure** how the component behaves at this version; what you remember may describe another version. When a claim rests on a passage, cite its file and line: `<file relative to the docs path>:<line>`.
+- **A cited passage is evidence.** A change that contradicts a cited passage is a blocking finding, and it needs no reproduction.
+- **Knowledge packs.** The triage comment's `**知識包**` line names the components this ticket touches; the Planner may add to it in the plan comment. For each component named, the `knowledge-<component>` skill, when you have one, says how to find a passage in its docs and lists behaviour that differs between versions.
