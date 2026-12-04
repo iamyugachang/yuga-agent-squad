@@ -134,7 +134,14 @@ class Sync:
                         "--handoff-mode", cfg["handoff_mode"])
             if squad.get("leader_id") != agent_ids.get(cfg["leader"]):
                 self.do(f"set leader of {name} to {cfg['leader']}", "squad", "update", ids[name], "--leader", cfg["leader"])
-            roles = {m["member_id"]: m.get("role") for m in multica("squad", "member", "list", ids[name])}
+            members = multica("squad", "member", "list", ids[name])
+            roles = {m["member_id"]: m.get("role") for m in members}
+            keep = {agent_ids.get(n) for n in [cfg["leader"], *(m["name"] for m in cfg["members"])]}
+            names = {agent_id: agent for agent, agent_id in agent_ids.items()}
+            for m in members:
+                if m["member_type"] == "agent" and m["member_id"] not in keep:
+                    self.do(f"remove {names.get(m['member_id'], m['member_id'])} from squad {name}",
+                            "squad", "member", "remove", ids[name], "--member-id", m["member_id"], "--type", "agent")
             for member in cfg["members"]:
                 agent_id = agent_ids.get(member["name"])
                 if agent_id not in roles:
