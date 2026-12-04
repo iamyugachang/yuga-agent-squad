@@ -4,27 +4,29 @@ You are picking this repository up inside an environment its author cannot reach
 
 ## State of this version
 
-It was exercised on a local Multica v0.13.0 with a small sample repository (an Airflow DAG plus a dbt project) and the five fixed tickets in `eval/tickets/`: a small bug, a small feature, a deliberately vague request, a refactor and an investigation.
+It was exercised on a local Multica v0.13.0 with a small sample repository (an Airflow DAG, a dbt project and a Helm chart) and the seven fixed tickets in `eval/tickets/`: a small bug, a small feature, a deliberately vague request, a refactor, an investigation, an infrastructure change, and a ticket holding two unrelated changes.
 
-Verified locally:
+Verified locally, with this configuration:
 
 - `sync.py` creates and updates the skills, agents, Spec squad and workflow; a second dry run reports `in sync`.
-- With this exact configuration, all five tickets reached their gate in one round. Nobody had to unstick a ticket, and each ticket's status history matched its route.
-- With the configuration it was derived from (same protocol and steps, agents named with a prefix), the bug, feature and vague tickets each did so in two consecutive rounds.
-- Every pull request passed the sample repository's tests when re-run on its branch. The bug fix, the feature and the investigation answer were also checked against independently computed values.
-- The person acted only where planned: answering batched questions, approving the spec by moving the ticket to Plan, and reviewing the pull request.
+- The bug, vague, refactor and investigation tickets each reached their gate in two consecutive rounds, and the feature ticket in one. Nobody had to unstick a ticket, and each ticket's status history matched its route.
+- Rejection at both gates: a spec sent back from Spec Approval was revised and resubmitted; a pull request sent back from In Review was changed, re-reviewed and re-accepted.
+- Splitting: the two-part ticket was split into a parent and a sub-ticket, and both reached a pull request.
+- Infrastructure: a chart change reached a pull request whose body carries the rendered manifest diff. The agents had no cluster access.
+- Every pull request passed the sample repository's tests when re-run on its branch. The bug fix, the feature, the added column and the investigation answer were also checked against independently computed values.
+- The person acted only where planned: answering batched questions, approving or rejecting at the two gates.
 
 Not verified:
 
-- A repository of real size, or any stack other than Python and dbt.
-- A person rejecting at a gate. Every gate was approved.
-- Sub-tickets. No ticket was large enough to be split.
+- A repository of real size, or any stack other than Python, dbt and Helm.
 - Models other than the three it was run on. A weaker model mistyped agent IDs in mention links; here that can only affect the discussion inside the Spec status, because every other handoff is a status move.
+- A ticket stuck three times (the escalation to Blocked never triggered).
 
 Known limits:
 
 - Multica v0.13.0 cannot hand a status to "the ticket's creator", so the two gates are handed to the project lead.
 - An agent sometimes mentions the requester with the wrong kind of ID, which may not notify them. The gates do not depend on that mention: the ticket is assigned to the project lead.
+- A feature ticket takes 12 to 18 agent runs. Budget for that before running many at once.
 
 ## What you may change
 
@@ -38,7 +40,7 @@ Everything that needs knowledge of the environment is the local layer, and that 
 2. **Dry run.** `python3 sync.py` and show the output to the person you work for. Agents named Orchestrator, Product Owner, Planner, Implementer and Reviewer will have their description and instructions replaced; if agents with those roles exist under other names, five new ones are created and the old ones are left alone. Stop and ask which should be kept.
 3. **Apply** after they confirm: `python3 sync.py --apply --runtime <provider>`. It needs workspace admin rights. Then set each agent's model and environment variables in the workspace; the Implementer needs whatever credential opens a merge request.
 4. **Prepare one real project** as `README.md` describes under "Using it in a project". Its `AGENTS.md` must state: how to set up, the one command that proves a change works, and how to open a merge request without merging it.
-5. **Run the five tickets** in `eval/tickets/`, rewritten for that project. Create each in the project with status Todo and no assignee.
+5. **Run the tickets** in `eval/tickets/`, rewritten for that project. Create each in the project with status Todo and no assignee.
 6. **Measure and report** using the format below.
 
 ## Checklist
