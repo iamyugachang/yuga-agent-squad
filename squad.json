@@ -41,7 +41,7 @@
       "name": "Architect",
       "description": "Owns the design and the hard-to-reverse technical choices; settles technical disagreements with experiments.",
       "instructions_file": "agents/architect.md",
-      "skills": ["knowledge-airflow"]
+      "skills": ["knowledge-airflow", "knowledge-spark"]
     },
     {
       "name": "Planner",
