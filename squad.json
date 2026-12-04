@@ -10,6 +10,12 @@
       "name": "ticket-breakdown",
       "description": "Decide whether a ticket should be split into sub-tickets, and create them.",
       "content_file": "skills/ticket-breakdown.md"
+    },
+    {
+      "name": "knowledge-airflow",
+      "description": "Airflow knowledge pack: how to find the official docs for the project's version, and a checklist of behaviour that differs between versions.",
+      "content_file": "knowledge/airflow/skill.md",
+      "files": {"checklist.md": "knowledge/airflow/checklist.md"}
     }
   ],
   "agents": [
@@ -29,19 +35,19 @@
       "name": "Planner",
       "description": "Owns the technical plan and settles technical disagreements with experiments.",
       "instructions_file": "agents/planner.md",
-      "skills": ["ticket-breakdown"]
+      "skills": ["ticket-breakdown", "knowledge-airflow"]
     },
     {
       "name": "Implementer",
       "description": "Makes the change, proves it with the repository's own checks, opens the pull request.",
       "instructions_file": "agents/implementer.md",
-      "skills": []
+      "skills": ["knowledge-airflow"]
     },
     {
       "name": "Reviewer",
       "description": "Tries to break drafts and changes; blocks only on reproduced failures.",
       "instructions_file": "agents/reviewer.md",
-      "skills": []
+      "skills": ["knowledge-airflow"]
     }
   ],
   "squads": [
