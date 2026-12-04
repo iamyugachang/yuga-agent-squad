@@ -28,7 +28,15 @@ Needs Python 3 (standard library only), a logged-in `multica` CLI, and workspace
     python3 sync.py                         # show what would change
     python3 sync.py --apply --runtime omp   # make the changes
 
-`--runtime` (and optionally `--model`) is used only when an agent is created. An existing agent keeps its runtime, model and environment variables; set those in the workspace. Agents with the names in `squad.json` have their description and instructions replaced. A squad's agent members are made equal to `squad.json`: an agent that is not listed there is removed from the squad. Nothing else is deleted.
+`--runtime` (and optionally `--model`) is used only when an agent is created. An existing agent keeps its runtime, model and environment variables; set those in the workspace. Agents with the names in `squad.json` have their description and instructions replaced. Files attached to a skill, such as a pack's `checklist.md`, are synced with it. A squad's agent members are made equal to `squad.json`: an agent that is not listed there is removed from the squad. Nothing else is deleted.
+
+## Components and knowledge packs
+
+A project's `AGENTS.md` may carry a component table: for each external system the project depends on, its version, where the official docs for that version are, and an optional file of the project's own conventions.
+
+    | Component | Version | Docs path | Conventions file |
+
+Agents consult those docs when they are unsure how a component behaves at that version. A knowledge pack in `knowledge/<component>/` adds directions for finding things in one component's docs and a checklist of behaviour that differs between versions. Packs exist for Airflow, Spark and Trino; a component without one is still worth listing. Versions and paths are never written in this repository. `HANDOFF.md` says where each component's docs are upstream.
 
 ## Using it in a project
 
@@ -43,9 +51,11 @@ The person answers questions the Product Owner asks in a comment, approves a spe
 
 After changing anything above, sync it and run the eval tickets against a project whose repository can absorb them:
 
-    python3 eval/run.py --project <project-id>              # every ticket, once
+    python3 eval/run.py --project <project-id> --tickets 01,02,03,04,05,06,07
     python3 eval/run.py --project <project-id> --tickets 01,04 --rounds 2
 
 The script answers every question with "follow your recommendations" and approves the spec gate, so nobody has to be present. Per ticket it reports whether the ticket reached the pull request gate, how many times it stalled and had to be nudged, how many status moves left its route, and whether the status history matched the route. It exits 0 only when every ticket was clean.
 
-It does not judge the pull requests themselves; run the project's proof command on each branch for that. A feature ticket takes 12 to 18 agent runs, so a full round is not cheap.
+It does not judge the pull requests themselves; run the project's proof command on each branch for that. A feature ticket takes 11 to 21 agent runs, so a full round is not cheap.
+
+Without `--tickets` it opens every ticket. Tickets 10 to 15 assume a repository with a Spark job and Trino views, and 16 to 19 are design tickets meant to stop at the spec gate, which this script would approve; `HANDOFF.md` describes the groups.
