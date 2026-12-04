@@ -15,6 +15,7 @@ This repository is the single place this configuration is edited. A Multica work
 - `workflow/spec-squad.md` — instructions for the Spec squad
 - `skills/*.md` — procedures an agent loads when a ticket needs them
 - `eval/tickets/` — fixed tickets for checking a change to the above, one per situation
+- `eval/run.py` — opens those tickets in a project, stands in for the requester, and reports how each one went
 - `sync.py` — applies all of it to the current Multica workspace
 - `HANDOFF.md` — instructions for the agent that applies this inside another environment
 
@@ -35,3 +36,14 @@ Needs Python 3 (standard library only), a logged-in `multica` CLI, and workspace
 4. Create a ticket in the project with status Todo and no assignee. The workflow hands it to triage.
 
 The person answers questions the Product Owner asks in a comment, approves a spec by moving the ticket from Spec Approval to Plan, and reviews the pull request when the ticket reaches In Review.
+
+## Checking a change
+
+After changing anything above, sync it and run the eval tickets against a project whose repository can absorb them:
+
+    python3 eval/run.py --project <project-id>              # every ticket, once
+    python3 eval/run.py --project <project-id> --tickets 01,04 --rounds 2
+
+The script answers every question with "follow your recommendations" and approves the spec gate, so nobody has to be present. Per ticket it reports whether the ticket reached the pull request gate, how many times it stalled and had to be nudged, how many status moves left its route, and whether the status history matched the route. It exits 0 only when every ticket was clean.
+
+It does not judge the pull requests themselves; run the project's proof command on each branch for that. A feature ticket takes 12 to 18 agent runs, so a full round is not cheap.

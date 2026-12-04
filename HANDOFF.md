@@ -40,7 +40,7 @@ Everything that needs knowledge of the environment is the local layer, and that 
 2. **Dry run.** `python3 sync.py` and show the output to the person you work for. Agents named Orchestrator, Product Owner, Planner, Implementer and Reviewer will have their description and instructions replaced; if agents with those roles exist under other names, five new ones are created and the old ones are left alone. Stop and ask which should be kept.
 3. **Apply** after they confirm: `python3 sync.py --apply --runtime <provider>`. It needs workspace admin rights. Then set each agent's model and environment variables in the workspace; the Implementer needs whatever credential opens a merge request.
 4. **Prepare one real project** as `README.md` describes under "Using it in a project". Its `AGENTS.md` must state: how to set up, the one command that proves a change works, and how to open a merge request without merging it.
-5. **Run the tickets** in `eval/tickets/`, rewritten for that project. Create each in the project with status Todo and no assignee.
+5. **Run the tickets** in `eval/tickets/`, rewritten for that project: `python3 eval/run.py --project <project-id>`. Start with one (`--tickets 01`) to confirm the setup before spending a full round.
 6. **Measure and report** using the format below.
 
 ## Checklist
