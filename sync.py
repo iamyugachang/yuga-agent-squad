@@ -29,6 +29,10 @@ def read(rel):
     return (ROOT / rel).read_text(encoding="utf-8").strip()
 
 
+def sha256(rel):
+    return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+
+
 def same(a, b):
     return (a or "").strip() == (b or "").strip()
 
@@ -61,18 +65,23 @@ class Sync:
         ids = {s["name"]: s["id"] for s in multica("skill", "list")}
         for skill in wanted:
             name, path = skill["name"], str(ROOT / skill["content_file"])
+            attached = {}
             if name not in ids:
                 made = self.do(f"create skill {name}", "skill", "create", "--name", name,
                                "--description", skill["description"], "--content-file", path)
                 if made:
                     ids[name] = made["id"]
-                continue
-            current = multica("skill", "get", ids[name])
-            local_hash = hashlib.sha256((ROOT / skill["content_file"]).read_bytes()).hexdigest()
-            if current.get("content_hash") == local_hash and same(current.get("description"), skill["description"]):
-                continue
-            self.do(f"update skill {name}", "skill", "update", ids[name], "--description", skill["description"],
-                    "--content-file", path, "--base-revision", str(current["revision"]))
+            else:
+                current = multica("skill", "get", ids[name])
+                attached = {f["path"]: f["content_hash"] for f in current.get("files", [])}
+                if current.get("content_hash") != sha256(skill["content_file"]) or not same(current.get("description"), skill["description"]):
+                    self.do(f"update skill {name}", "skill", "update", ids[name], "--description", skill["description"],
+                            "--content-file", path, "--base-revision", str(current["revision"]))
+            for file_path, rel in skill.get("files", {}).items():
+                if attached.get(file_path) != sha256(rel):
+                    self.do(f"{'update' if file_path in attached else 'add'} file {file_path} of skill {name}",
+                            "skill", "files", "upsert", ids.get(name, "?"), "--path", file_path,
+                            "--content-file", str(ROOT / rel))
         return ids
 
     def agents(self, wanted, protocol, skill_ids):

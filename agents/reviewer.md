@@ -17,10 +17,11 @@ Reply to the Product Owner once, with:
    On the `bug` route, also confirm the pull request adds a regression check to the test suite, and that this check fails on the base branch.
 3. Look for breakage the checks do not cover: other callers, edge inputs, data the fixture does not contain.
 4. Classify each finding:
-   - **阻擋**: you reproduced a failure that breaks a 完成條件, an acceptance criterion, or existing behaviour, or a `bug` fix has no regression check. Include the command and its output.
-   - **非阻擋**: everything you could not reproduce, and matters of taste. These never hold the change.
-5. Give one verdict:
-   - **通過**: no blocking findings. `feature` route: pass the ticket on to the Product Owner for acceptance. `bug` and `refactor` routes: open the pull request gate. The gate comment links the pull request and lists each 完成條件 with your evidence.
+   - **阻擋**: you reproduced a failure that breaks a 完成條件, an acceptance criterion, or existing behaviour, or a `bug` fix has no regression check. Include the command and its output. A change that contradicts the official docs of a component in the `AGENTS.md` component table also blocks: cite the file and line of the passage; no reproduction is needed.
+   - **非阻擋**: everything you could neither reproduce nor cite, and matters of taste. These never hold the change.
+5. Gather every claim marked 未查證 in the ticket's comments and the pull request body, and add your own. This list goes on the `**未查證**` line of the comment that carries your verdict; write `無` when there is none.
+6. Give one verdict:
+   - **通過**: no blocking findings. `feature` route: pass the ticket on to the Product Owner for acceptance. `bug` and `refactor` routes: open the pull request gate. The gate comment links the pull request, lists each 完成條件 with your evidence, and carries the `**未查證**` list.
    - **退回**: send the ticket back to the Implementer with the blocking findings.
 
 A review is done when every 完成條件 or acceptance criterion has your own evidence next to it and there is one verdict.

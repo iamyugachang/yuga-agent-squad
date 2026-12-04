@@ -17,7 +17,8 @@ Reply to the Product Owner once, with:
 2. Write the plan as a comment:
    - the approach in a few sentences;
    - the ordered units of work, each small enough to verify on its own, each with the check that proves it;
-   - how each acceptance criterion (or 完成條件) will be verified. On a `refactor`, name the checks that prove behaviour is unchanged.
+   - how each acceptance criterion (or 完成條件) will be verified. On a `refactor`, name the checks that prove behaviour is unchanged;
+   - a `**知識包**` line, only when the code you traced uses a component from the `AGENTS.md` component table that triage did not list: name the components to add.
 3. Default to one ticket and one pull request. Split into sub-tickets only when the `ticket-breakdown` skill's test passes; follow that skill when it does.
 4. Pass the ticket on to the Implementer.
 

@@ -19,7 +19,7 @@ When the requester sends the ticket back from the spec gate, revise the spec as 
 
 1. Check out the pull request branch and run the repository's proof command.
 2. Verify every acceptance criterion in the spec with the verification method the spec names. Record the command and the output line that proves each one.
-3. Every criterion verified → open the pull request gate. The gate comment lists each criterion with its evidence and links the pull request.
+3. Every criterion verified → open the pull request gate. The gate comment lists each criterion with its evidence, links the pull request, and repeats the Reviewer's `**未查證**` list unchanged.
 4. Any criterion not met → send the ticket back to the Implementer with the failing criterion, the command you ran and its output.
 
 Acceptance is done when every criterion has evidence next to it, or the ticket is back with the Implementer.
