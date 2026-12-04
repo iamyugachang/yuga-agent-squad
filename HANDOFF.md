@@ -34,6 +34,8 @@ This repository is the general layer. Treat it as read-only: apply it, and repor
 
 Everything that needs knowledge of the environment is the local layer, and that is yours to write: each project's `AGENTS.md`, internal URLs, the Git host integration, each agent's runtime, model and environment variables, credentials. The local layer stays inside the environment.
 
+One exception: `HANDOFF-patrol.md` asks you to build a new mechanism in the local layer and, once it is stable, to prepare a version of it that can leave the environment.
+
 ## Steps
 
 1. **Record the environment.** Answer every item in the checklist below before changing anything.
