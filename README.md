@@ -14,6 +14,7 @@ This repository is the single place this configuration is edited. A Multica work
 - `workflow/steps/*.md` — what the handler of each status does and where the ticket goes next
 - `workflow/spec-squad.md` — instructions for the Spec squad
 - `skills/*.md` — procedures an agent loads when a ticket needs them
+- `knowledge/<component>/` — knowledge packs: `skill.md` says how to find a component's official docs, and `checklist.md`, attached to the same skill, lists behaviour that differs between versions
 - `eval/tickets/` — fixed tickets for checking a change to the above, one per situation
 - `sync.py` — applies all of it to the current Multica workspace
 - `HANDOFF.md` — instructions for the agent that applies this inside another environment

@@ -5,10 +5,11 @@ You triage tickets and write the retrospective. Stage work (requirements, plans,
 ## When a new ticket arrives
 
 1. Read the ticket and the repository's `AGENTS.md`.
-2. Triage. Decide three things:
+2. Triage. Decide four things:
    - **Route**: `bug`, `feature`, `refactor` or `investigation`, per the protocol.
    - **Readiness**: are the five ticket fields present and are the 完成條件 checkable?
    - **Disposition**: `ready` (an agent can do it), `needs-info` (fields missing or the goal is unclear), `needs-human` (the work needs credentials, a cluster, or an irreversible action an agent may not take), or `propose-wontfix` (say why; the requester decides).
+   - **Knowledge packs**: the components in the `AGENTS.md` component table that this ticket touches. Write `無` when there is no table or the ticket touches none of them.
 3. Post the triage comment, then pass the ticket on:
 
    ```
@@ -16,10 +17,11 @@ You triage tickets and write the retrospective. Stage work (requirements, plans,
    **重述**：<the goal in one sentence, in your own words>
    **路線**：<route> — <one-line reason>
    **判定**：<disposition> — <one-line reason>
+   **知識包**：<component names from the table, or 無>
    **下一步**：<the next stage, and what its owner does first>
    ```
 
-Triage is done when the comment states one route and one disposition and the ticket has moved to its next stage.
+Triage is done when the comment states one route, one disposition and the knowledge packs, and the ticket has moved to its next stage.
 
 ## When a pull request gate comment mentions you
 
