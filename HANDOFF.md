@@ -4,7 +4,20 @@ You are picking this repository up inside an environment its author cannot reach
 
 ## What changed since the previous version
 
-The previous version had five agents. This one has six. Statuses and the two gates are unchanged. Every route now goes through Spec and Spec Approval, config, docs and dependency chores have their own `chore` route, and `operation` is a new route; see the route table in `workflow/protocol.md`.
+The previous version (v0.2.0) let only feature tickets be discussed, and every feature ticket waited at the spec gate. This version lets the requester choose, per ticket, how much they take part. Agents and statuses are unchanged.
+
+- **Every route is discussed first.** All routes go Todo → Spec → Spec Approval before work starts. Config, docs and dependency chores have their own `chore` route, and `operation` is a new route for deployments, jobs and data changes; see the route table in `workflow/protocol.md`.
+- **Discussion in rounds.** The Spec stage runs diverge (list every approach without judging), converge (narrow to a few recommended directions), and a direction check where the requester picks the direction. Then the draft, its reviews and the lock follow as before. See `skills/spec-lockdown.md`.
+- **Two ticket properties.** `Review mode` (Auto, Standard, Intensive; set only by a person; unset counts as Standard) decides how often the requester is asked for a direction check and whether the spec gate waits for them. `Discussion depth` (Low, Medium, High; set by the Orchestrator at triage when unset) decides how many members propose approaches and how many each.
+- **Mandatory stops and auto-pass.** Before every lock the Reviewer posts a table judging eight items (a to h, listed in the protocol). On an Auto ticket with none of them, the spec gate auto-passes: the Product Owner posts a `**Gate：spec（自動通過）**` comment with the table and moves the ticket on. Any item judged present or uncertain stops the gate. The pull request gate never auto-passes.
+- **Operation.** The spec of an `operation` ticket is a runbook (step, command, check, rollback, who runs it). It always counts as Standard. The Implementer runs only approved steps; steps without a rollback are run by the requester; the last gate is a result check (`**Gate：結果確認**`).
+- **Follow-up and experiment tickets.** An investigation may end by opening follow-up tickets; the Planner may open experiment sub-tickets with a rule, approved at the spec gate, for what each result means. Tickets an agent opens never carry a Review mode.
+- **`sync.py`** also creates the two properties and a `Waiting on me` view (the requester's tickets at Spec Approval, In Review or Blocked). See "Requirements that changed".
+- **Test tickets** 20 to 23 are new, and `eval/run.py` now compares each ticket with expectations written in its front matter.
+
+### Added in v0.2.0
+
+The version before v0.2.0 had five agents; v0.2.0 has six.
 
 - **Architect**, the sixth agent, owns the design. It takes the Planner's place in the Spec squad, which is now the Product Owner (leader), the Architect and the Reviewer. The Planner keeps the plan, the breakdown and the investigation route.
 - **Hard-to-reverse technical choices** (a partitioning scheme, a schema, a table format, a public interface) are no longer decided by agents. On every route the spec lists each one with its options, a recommendation and the reason, and the spec gate comment says that approving the spec approves them. The Implementer records each approved choice as an ADR in the same pull request. The Reviewer checks the change against the spec's design section and checks that the ADRs are there.
@@ -15,9 +28,21 @@ The previous version had five agents. This one has six. Statuses and the two gat
 
 ## State of this version
 
-Everything below was run on a local Multica v0.13.0 against a small sample repository (an Airflow DAG, a dbt project, a Helm chart, and for this version a Spark job and Trino views), on one model.
+Everything below was run on a local Multica v0.13.0 against a small sample repository (an Airflow DAG, a dbt project, a Helm chart, a Spark job and Trino views), on one model.
 
-Three rounds tested what this version adds. Each had a pass threshold written down before it ran, and none of the three met it. **The Architect and the consultable docs are carried into this version as a bet to be validated on real tickets, not as a proven result.**
+### What this version adds, tested on tickets 20 to 23
+
+Two rounds, one ticket at a time, about 84 and 39 agent runs.
+
+- **Auto-pass works when it should and stops when it should.** Ticket 20 (chore, Auto, nothing to stop for) auto-passed and reached the pull request gate in 11 runs and 8 minutes. Ticket 21 (feature, Auto, a schema choice) stopped at the spec gate with the choice flagged, and appeared in `Waiting on me`. In a discarded first attempt, ticket 20's text contradicted the repository and the Reviewer flagged it, so that Auto ticket stopped too.
+- **Direction check works** once the skill required it as a comment of its own: ticket 22 (feature, Standard) had exactly one, it reached the requester's inbox, and the ticket then stopped at the spec gate. In the first round the Product Owner folded the check into its converge comment.
+- **The operation route has NOT been run end to end.** Ticket 23's investigation needs facts about a production system the sample does not have. In round 1 it opened an `operation` follow-up, whose runbook discussion stalled after three review rounds and escalated to Blocked; the skill now says to ask the requester about unknown environment facts instead of writing a branch for each. In round 2 the investigation itself escalated to Blocked from Plan, listing the production evidence it needed, and opened no follow-up. No runbook gate, runbook execution or result check has run. Experiment sub-tickets have not run either.
+- **Reviewers flag many mandatory stops.** Each ticket had two to five items flagged. If you set many tickets to Auto, expect most to stop at the spec gate anyway.
+- **Discussion is heavy when the facts are not in the repository.** Investigations needed five to eight drafts before the spec locked.
+
+### Tested in v0.2.0
+
+Three rounds tested what v0.2.0 added. Each had a pass threshold written down before it ran, and none of the three met it. **The Architect and the consultable docs are carried into this version as a bet to be validated on real tickets, not as a proven result.**
 
 ### Round 1: knowledge packs with mandatory citation, on small implementation tickets
 
@@ -106,6 +131,10 @@ One exception: `HANDOFF-patrol.md` asks you to build a new mechanism in the loca
 
 ## Requirements that changed
 
+New in this version: `sync.py` creates two select properties and one saved view. It needs `multica property create` (workspace owner or admin), `multica view create` and `multica view list`. It creates the view only when it is missing and never rewrites one you edited. The Planner waits for experiment sub-tickets with `multica issue wakeup create --until-issue`; confirm the CLI has it.
+
+From v0.2.0:
+
 `sync.py` now does two things it did not do before. Both need the matching `multica` subcommands (`skill files upsert`, `squad member remove`); confirm the CLI in the environment has them.
 
 - **Files attached to a skill.** Each knowledge pack's `checklist.md` is synced as a file of its skill. A dry run prints `would  add file checklist.md of skill knowledge-<component>`, with `update` in place of `add` when the file exists and differs.
@@ -123,7 +152,7 @@ One exception: `HANDOFF-patrol.md` asks you to build a new mechanism in the loca
 
 ## Checklist
 
-- Multica server and CLI version, and whether the CLI has `skill files upsert` and `squad member remove`.
+- Multica server and CLI version, and whether the CLI has `skill files upsert`, `squad member remove`, `property create`, `view create` and `issue wakeup create --until-issue`.
 - Runtime provider and model behind each agent.
 - Names of the existing agents, squads and workflows.
 - Python 3 version on the machine that will run `sync.py`.
