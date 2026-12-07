@@ -259,6 +259,7 @@ class Ticket:
         self.planned = self.unplanned = 0
         self.stopped_at_gate = False
         self.in_view = None      # whether the waiting-on-me view listed it while it stopped at the spec gate
+        self.notified = []       # per direction check: whether the inbox held it before this script replied
         self.status = "todo"
         self.note = ""
 
@@ -296,6 +297,10 @@ class Ticket:
         last = comments[-1] if comments else None
         reply = reply_for(last)
         if reply and last["id"] not in self.answered:
+            if (last.get("content") or "").strip().startswith(DIRECTION_CHECK):
+                # Read the inbox now: the stand-in reply acts on the issue, and Multica then clears its notifications.
+                inbox = multica("inbox", "list", "--issue", self.key) or []
+                self.notified.append(any(n.get("comment_id") == last["id"] for n in inbox))
             multica("issue", "comment", "add", self.id, "--parent", last["id"], "--content", reply)
             self.answered.add(last["id"])
             self.planned += 1
@@ -315,16 +320,14 @@ class Ticket:
         comments = by_time(multica("issue", "comment", "list", self.id))
         route = triage_route(comments)
         allowed = ROUTES.get(route)
-        # Moves made by this script at a gate are part of the route; anything else off the map is a deviation,
-        # and so is an agent moving an operation out of its runbook gate: operation never auto-passes.
-        off_route = [m for m, agent in zip(moves, by_agent) if allowed is None or m not in allowed
-                     or (route == "operation" and agent and m[0] == "spec_approval")]
+        # Moves made by this script at a gate are part of the route, and so is an escalation to Blocked, which the
+        # protocol allows from any status. Anything else off the map is a deviation, and so is an agent moving an
+        # operation out of its runbook gate: operation never auto-passes.
+        off_route = [m for m, agent in zip(moves, by_agent) if m[1] != "blocked" and (
+                     allowed is None or m not in allowed or (route == "operation" and agent and m[0] == "spec_approval"))]
         reached = self.status == GATE or (route == "operation" and self.status == "spec_approval")
         checks = direction_checks(comments)
-        in_inbox = None
-        if checks:
-            notified = {n.get("comment_id") for n in multica("inbox", "list", "--issue", self.key) or []}
-            in_inbox = all(c["id"] in notified for c in checks)
+        in_inbox = all(self.notified) if self.notified else None
         mode = next((p.get("display") for p in multica("issue", "property", "list", self.id) or []
                      if p.get("name", "").lower() == REVIEW_MODE.lower()), None) or "unset"
         return {

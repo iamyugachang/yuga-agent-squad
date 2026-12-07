@@ -50,7 +50,7 @@ Stop for the requester only when the Review mode says so: **Standard**, after th
 
 A mandatory stop does not call for a direction check. The Reviewer judges the mandatory stops on the draft before the spec locks, and a flagged one stops the spec gate (step 9). A question only the requester can answer is still asked when it comes up, as the protocol's case 1 describes, whatever the Review mode.
 
-To stop, post this comment, then end your run. The status stays at Spec: a direction check is not a gate.
+To stop, post this comment on its own, then end your run. Never fold it into the `**收斂**` comment or any other comment: the requester and the board find direction checks by the `**方向確認**` opening. The status stays at Spec: a direction check is not a gate.
 
 ```
 **方向確認**（第 <n> 輪）
@@ -142,6 +142,8 @@ Replace the ticket description with the spec, keeping the requester's original t
 ```
 
 A step with no 回復方式 (deleting data, for example) has 執行者 requester: the requester runs it by hand. Every other step has 執行者 agent.
+
+Write the runbook for the environment as it is, not for every environment it might be. A fact about the target environment that neither the repository nor the ticket states (a path, a URL scheme, a host, an account, a permission, a maintenance window) is a question only the requester can answer: ask it at the first direction check, with the value you would guess as the recommended answer. Never cover an unknown fact by writing a branch for each possibility. A Reviewer objection that rests on such an unknown fact is answered by asking the requester, not by another revision.
 
 **Experiment sub-tickets** (`feature`, `refactor`, `investigation`: the routes with a Plan stage). A question the discussion cannot answer without running something larger than the Architect's throwaway experiment becomes an experiment sub-ticket. The Planner opens it after the spec gate; approving the spec approves the rule in advance. List each one:
 

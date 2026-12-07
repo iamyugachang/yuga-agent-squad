@@ -295,6 +295,49 @@ class OperationFollowUp(unittest.TestCase):
         self.assertIn("spec_approval>in_progress", child_row["note"])
 
 
+    def test_an_escalation_to_blocked_is_not_a_route_deviation(self):
+        """Escalate moves a ticket to Blocked from any status; the protocol allows it on every route."""
+        _, _, (_, child_row) = self.run_follow_up(
+            [move("todo", "spec"), move("spec", "blocked")],
+            [triage("operation"), comment("**Spec 停滯**\n…", "1")], "blocked")
+        self.assertEqual(child_row["deviations"], 0)
+        self.assertFalse(child_row["reached_gate"])
+
+
+class ClearingInbox(FakeMultica):
+    """Like FakeMultica, but the requester acting on an issue clears its notifications, as Multica does."""
+
+    def __call__(self, *args, **kwargs):
+        if args[:3] == ("issue", "comment", "add"):
+            issue = self.issues[args[3]]
+            issue["comments"].append(comment(args[-1], "9", author="member", id="reply"))
+            issue["cleared"] = True
+            return {}
+        if args[0] == "inbox":
+            key = args[args.index("--issue") + 1]
+            issue = next(i for i in self.issues.values() if i["identifier"] == key)
+            return [] if issue.get("cleared") else [{"comment_id": c["id"]} for c in issue["comments"]]
+        return super().__call__(*args, **kwargs)
+
+
+class DirectionCheckInbox(unittest.TestCase):
+    def test_inbox_is_read_before_the_stand_in_reply_clears_it(self):
+        issues = {"i1": {"identifier": "LAB-5", "status": "spec", "timeline": [move("todo", "spec")],
+                         "comments": [triage("feature"),
+                                      comment("**方向確認**（第 1 輪）\n[@yuga](mention://member/u1)", "1", id="dc")],
+                         "properties": []}}
+        original, run.multica = run.multica, ClearingInbox(issues)
+        try:
+            ticket = run.Ticket({"id": "i1", "identifier": "LAB-5"}, "22", "Waiting on me")
+            ticket.poll(); ticket.poll()
+            self.assertIn("dc", ticket.answered)
+            row = ticket.report()
+        finally:
+            run.multica = original
+        self.assertEqual(row["direction_checks"], 1)
+        self.assertTrue(row["in_inbox"])
+
+
 class Report(unittest.TestCase):
     def test_timeline_details_sent_as_json_text_are_read_without_changing_the_timeline(self):
         timeline = [{"action": "status_changed", "actor_type": "agent", "details": '{"from": "todo", "to": "spec"}'},
