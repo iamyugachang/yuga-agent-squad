@@ -1,4 +1,6 @@
 """Tests for how sync.py decides a property or a view needs changing. Run with `python3 -m unittest discover tests`."""
+import contextlib
+import io
 import sys
 import unittest
 from pathlib import Path
@@ -56,6 +58,29 @@ class ViewDifferences(unittest.TestCase):
         current = saved_view(scope_variant="any", query={"statusFilters": ["in_review"], "priorityFilters": ["high"]},
                              display={"viewMode": "board"})
         self.assertEqual(sync.view_differences(VIEW, current, KEYS), ["scope variant", "filters", "layout"])
+
+
+class AgentInstructions(unittest.TestCase):
+    def test_every_agent_is_told_never_to_change_the_review_mode(self):
+        cfg = sync.json.loads((sync.ROOT / "squad.json").read_text(encoding="utf-8"))
+        created = {}
+
+        def fake(*args):
+            if args[:2] == ("agent", "create"):
+                created[args[args.index("--name") + 1]] = args[args.index("--instructions") + 1]
+                return {"id": args[args.index("--name") + 1]}
+            return [{"id": "r1", "provider": "omp"}] if args[:2] == ("runtime", "list") else []
+
+        original, sync.multica = sync.multica, fake
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                sync.Sync(True, "omp", None).agents(cfg["agents"], sync.read(cfg["protocol_file"]), {})
+        finally:
+            sync.multica = original
+        self.assertEqual(sorted(created), sorted(a["name"] for a in cfg["agents"]))
+        for name, instructions in created.items():
+            with self.subTest(agent=name):
+                self.assertIn("Never set or change the Review mode", instructions)
 
 
 if __name__ == "__main__":

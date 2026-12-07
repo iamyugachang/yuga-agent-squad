@@ -26,9 +26,9 @@ Asking another member for input inside your own stage (a draft review, an experi
 | `refactor` | Structure changes, behaviour stays identical. | Todo → Plan → In Progress → Review → In Review |
 | `investigation` | A question. No code changes. | Todo → Plan → In Review |
 
-Spec Approval and In Review are gates: they belong to the requester. Agents move tickets into a gate and never out of one. Agents never merge.
+Spec Approval and In Review are gates: they belong to the requester. Agents move tickets into a gate and never out of one, with one exception: on an **auto-pass** (see Review mode below) the Product Owner moves the ticket into Spec Approval and then out to the route's next status. The pull request gate (In Review) has no exception, whatever the Review mode. Agents never merge.
 
-A gate comment starts with `**Gate：spec**` or `**Gate：pull request**` and states exactly what the requester is asked to decide. A pull request gate comment ends by mentioning the Orchestrator with `請寫回顧`.
+A gate comment starts with `**Gate：spec**` or `**Gate：pull request**` and states exactly what the requester is asked to decide. An auto-pass leaves a gate comment too, starting with `**Gate：spec（自動通過）**`, so the requester can later see why the gate did not stop. A pull request gate comment ends by mentioning the Orchestrator with `請寫回顧`.
 
 ## Ticket fields
 
@@ -39,6 +39,27 @@ Work starts only on a ticket that carries these five fields in its description. 
 - **要看的證據**: the proof the requester wants to see (command output, a value, a diff).
 - **已知事實**: symptoms, reproduction steps, links.
 - **限制**: real constraints on the work.
+
+## Review mode and Discussion depth
+
+Every ticket can carry two properties. Read them with `multica issue property list <ticket> --output json`.
+
+- **Review mode**: how much the requester takes part. **Never set or change the Review mode; only a person sets it.** Unset counts as Standard.
+  - **Auto**: the Review mode calls for no direction check; a mandatory stop still stops the discussion. The spec gate passes on its own (auto-pass) only when the Reviewer judged every mandatory stop 無; otherwise the gate waits for the requester as usual.
+  - **Standard**: one direction check, after the first round of the Spec discussion. The spec gate waits for the requester.
+  - **Intensive**: a direction check after every round. The spec gate waits for the requester.
+- **Discussion depth**: how widely the Spec discussion diverges: Low, Medium or High. The Orchestrator sets it at triage when it is unset; the requester may change it.
+
+A **mandatory stop** is an outcome of the discussion that the requester must decide, whatever the Review mode. The Reviewer judges each item 有, 無 or 不確定 before the spec locks; 不確定 counts as 有. The size of a change is not a mandatory stop.
+
+- a. A hard-to-reverse technical choice: a schema, a public interface, a table format, a partitioning scheme.
+- b. A change to an ADR, the GLOSSARY or any rules document.
+- c. A question only the requester can answer: intent, priority, scope.
+- d. A scope that differs from the original request: something asked for is left out, or something not asked for is added.
+- e. A new way to calculate or define a number people already use, such as a metric or a report.
+- f. A new external dependency.
+- g. Permissions, credentials or security.
+- h. An unresolved blocking objection, or the stall rule fired.
 
 ## Deciding without the requester
 

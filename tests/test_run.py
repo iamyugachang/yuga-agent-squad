@@ -183,6 +183,19 @@ class InstructionsMatchRunner(unittest.TestCase):
         self.assertEqual(run.mandatory_stops([comment(text.replace("<有、無或不確定>", "不確定"), "1")]),
                          list("abcdefgh"))
 
+    def test_auto_pass_comment_is_recognised_and_carries_the_reviewers_table(self):
+        rows = [line.replace("<有、無或不確定>", "無").replace("<證據>", "草稿沒有")
+                for line in template("agents/reviewer.md", "**必停項目判定**").splitlines()
+                if line.startswith("| ") and not line.startswith("| 項目")]
+        self.assertEqual(len(rows), 8)
+        text = template("skills/spec-lockdown.md", "**Gate：spec（自動通過）**")
+        placeholder = [line for line in text.splitlines() if line.startswith("<the Reviewer's")]
+        self.assertEqual(len(placeholder), 1, "the template has one line standing for the Reviewer's rows")
+        gate = [comment(text.replace(placeholder[0], "\n".join(rows)), "3")]
+        self.assertTrue(run.auto_passed([move("spec", "spec_approval"), move("spec_approval", "plan")], gate))
+        self.assertEqual(run.spec_gate_action("feature", gate), ("stuck", None))
+        self.assertEqual(run.mandatory_stops(gate), [])
+
 
 class QuotaRunsOut(unittest.TestCase):
     def test_a_run_refused_for_balance_stops_the_round(self):

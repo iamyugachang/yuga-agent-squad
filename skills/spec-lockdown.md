@@ -6,7 +6,7 @@ How a feature ticket goes from a raw request to a locked spec. The Product Owner
 
 Read the ticket's properties with `multica issue property list <ticket> --output json`:
 
-- **Review mode** (set only by a person; never change it): Standard or Intensive. Unset counts as Standard.
+- **Review mode** (set only by a person; never change it): Auto, Standard or Intensive. Unset counts as Standard. It decides when you stop for a direction check (step 4) and whether the spec gate waits for the requester (step 9).
 - **Discussion depth** (set at triage): Low, Medium or High. It decides who proposes approaches and how many:
 
 | Discussion depth | Who proposes, in this order | Approaches each |
@@ -48,7 +48,7 @@ Every approach posted while diverging appears once: in a direction or under 捨�
 
 Stop for the requester when either holds:
 
-- the Review mode says so: **Standard**, after the first round only; **Intensive**, after every round;
+- the Review mode says so: **Standard**, after the first round only; **Intensive**, after every round; **Auto**, never;
 - the round raised a **mandatory stop**, whatever the Review mode: a hard-to-reverse technical choice; a change to an ADR, the GLOSSARY or a rules document; a question only the requester can answer; a scope that differs from the original request; a new way to calculate or define a number people already use; a new external dependency; permissions, credentials or security; an unresolved blocking objection, or the stall rule.
 
 To stop, post this comment, then end your run. The status stays at Spec: a direction check is not a gate.
@@ -132,6 +132,22 @@ Replace the ticket description with the spec, keeping the requester's original t
 ## 限制
 ```
 
-Then open the spec gate the way the protocol describes. The gate comment starts with `**Gate：spec**`, summarises the spec in five lines or fewer, lists each entry under `不容易反悔的技術選擇` with its recommended option and says that approving the spec approves them, and lists the assumptions that most deserve a second look.
+Then pass the spec gate in one of two ways. Read the Reviewer's latest `**必停項目判定**` table, the one on the current draft.
+
+**Auto-pass** when the Review mode is Auto and every row of that table reads 無. Post this comment, then move the ticket to Spec Approval, then move it on to the route's next status (`feature`: Plan). Both moves are yours, in that order, as the last actions of your run; the protocol allows this one move out of a gate.
+
+```
+**Gate：spec（自動通過）**
+**審核方式**：Auto；必停項目全部為「無」，不等 requester 核可。
+**摘要**：<the spec in five lines or fewer>
+**假設**：<the assumptions that most deserve a second look>
+**必停項目判定**（Reviewer 在目前草稿上的判定）：
+| 項目 | 判定 | 證據 |
+|---|---|---|
+<the Reviewer's eight rows, copied as posted>
+**下一步**：<the route's next status, and the one thing its handler does first>
+```
+
+**Open the gate** in every other case: the Review mode is Standard, Intensive or unset, or any row reads 有 or 不確定. Open it the way the protocol describes and move the ticket to Spec Approval; the requester approves or sends it back. The gate comment starts with `**Gate：spec**`, summarises the spec in five lines or fewer, lists each entry under `不容易反悔的技術選擇` with its recommended option and says that approving the spec approves them, lists the assumptions that most deserve a second look, and on an Auto ticket names the rows that stopped it.
 
 The stage is done when the description is the locked spec and the gate comment is posted.
