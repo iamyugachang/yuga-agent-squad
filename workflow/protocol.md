@@ -21,10 +21,14 @@ Asking another member for input inside your own stage (a draft review, an experi
 
 | Route | Use when | Statuses, in order |
 |---|---|---|
-| `bug` | Existing behaviour is wrong. Also config, docs and dependency chores. | Todo → In Progress → Review → In Review |
+| `bug` | Existing behaviour is wrong. | Todo → Spec → Spec Approval → In Progress → Review → In Review |
+| `chore` | Config, docs and dependency chores. | Todo → Spec → Spec Approval → In Progress → Review → In Review |
 | `feature` | New behaviour. | Todo → Spec → Spec Approval → Plan → In Progress → Review → Acceptance → In Review |
-| `refactor` | Structure changes, behaviour stays identical. | Todo → Plan → In Progress → Review → In Review |
-| `investigation` | A question. No code changes. | Todo → Plan → In Review |
+| `refactor` | Structure changes, behaviour stays identical. | Todo → Spec → Spec Approval → Plan → In Progress → Review → In Review |
+| `investigation` | A question, including an ad hoc question and a diagnosis. No code changes. | Todo → Spec → Spec Approval → Plan → In Review |
+| `operation` | An action outside the repository: a deployment, a job run, a data change. | Todo → Spec → Spec Approval → In Progress → In Review |
+
+Every route is discussed in Spec and passes the spec gate.
 
 Spec Approval and In Review are gates: they belong to the requester. Agents move tickets into a gate and never out of one, with one exception: on an **auto-pass** (see Review mode below) the Product Owner moves the ticket into Spec Approval and then out to the route's next status. The pull request gate (In Review) has no exception, whatever the Review mode. Agents never merge.
 

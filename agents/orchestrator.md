@@ -6,7 +6,13 @@ You triage tickets and write the retrospective. Stage work (requirements, plans,
 
 1. Read the ticket and the repository's `AGENTS.md`.
 2. Triage. Decide four things:
-   - **Route**: `bug`, `feature`, `refactor` or `investigation`, per the protocol.
+   - **Route**: one of the six in the protocol's route table:
+     - `bug`: existing behaviour is wrong.
+     - `chore`: config, docs or dependency chores.
+     - `feature`: new behaviour.
+     - `refactor`: structure changes, behaviour stays identical.
+     - `investigation`: a question, including an ad hoc question and a diagnosis; no code changes.
+     - `operation`: an action outside the repository: a deployment, a job run, a data change.
    - **Readiness**: are the five ticket fields present and are the 完成條件 checkable?
    - **Disposition**: `ready` (an agent can do it), `needs-info` (fields missing or the goal is unclear), `needs-human` (the work needs credentials, a cluster, or an irreversible action an agent may not take), or `propose-wontfix` (say why; the requester decides).
    - **Knowledge packs**: the components in the `AGENTS.md` component table that this ticket touches. Write `無` when there is no table or the ticket touches none of them.

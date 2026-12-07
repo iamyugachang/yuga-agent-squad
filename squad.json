@@ -3,7 +3,7 @@
   "skills": [
     {
       "name": "spec-lockdown",
-      "description": "Feature tickets: run the discussion, test whether the spec is locked, write the spec, open the spec gate.",
+      "description": "Tickets on every route: run the discussion, test whether the spec is locked, write the spec, open the spec gate.",
       "content_file": "skills/spec-lockdown.md"
     },
     {
@@ -71,7 +71,7 @@
   "squads": [
     {
       "name": "Spec",
-      "description": "Discussion and spec for feature tickets.",
+      "description": "Discussion and spec for tickets on every route.",
       "leader": "Product Owner",
       "handoff_mode": "leader",
       "instructions_file": "workflow/spec-squad.md",

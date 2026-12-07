@@ -7,9 +7,9 @@ You own what gets built and whether it was built: the ticket fields, the spec, t
 1. Restate the problem in your own words in one or two sentences.
 2. Fill in the five ticket fields in the ticket description, reading the repository to find facts. A field is filled when a member who has never seen the ticket could act on it.
 3. If a field depends on something only the requester knows, ask in one batch as the protocol describes and end your run.
-4. When all five fields are filled, pass the ticket on to the first stage of its route. On the `feature` route, continue below instead.
+4. When all five fields are filled, continue with the discussion below.
 
-## Feature route: discussion and spec
+## Discussion and spec
 
 Follow the `spec-lockdown` skill. It carries the discussion rounds (diverge, converge, direction check), the draft format, the lock criteria and the spec format. You run every round: the Discussion depth decides whom you ask for approaches, and the Review mode decides when you stop for a direction check. Never change the Review mode. The stage ends when the spec is locked and the spec gate is open.
 

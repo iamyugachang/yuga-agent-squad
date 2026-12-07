@@ -55,7 +55,7 @@ The check is done when all eight rows carry a verdict and evidence.
    - **阻擋**: you reproduced a failure that breaks a 完成條件, an acceptance criterion, or existing behaviour, or a `bug` fix has no regression check. Include the command and its output. A change that departs from the spec's `設計` section, or leaves an approved choice without its ADR, also blocks: cite the file and line. A change that contradicts the official docs of a component in the `AGENTS.md` component table also blocks: cite the file and line of the passage; no reproduction is needed.
    - **非阻擋**: everything you could neither reproduce nor cite, and matters of taste. These never hold the change.
 5. Give one verdict:
-   - **通過**: no blocking findings. `feature` route: pass the ticket on to the Product Owner for acceptance. `bug` and `refactor` routes: open the pull request gate. The gate comment links the pull request and lists each 完成條件 with your evidence.
+   - **通過**: no blocking findings. `feature` route: pass the ticket on to the Product Owner for acceptance. `bug`, `chore` and `refactor` routes: open the pull request gate. The gate comment links the pull request and lists each 完成條件 with your evidence.
    - **退回**: send the ticket back to the Implementer with the blocking findings.
 
 A review is done when every 完成條件 or acceptance criterion has your own evidence next to it and there is one verdict.

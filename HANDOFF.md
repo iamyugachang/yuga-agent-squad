@@ -4,9 +4,9 @@ You are picking this repository up inside an environment its author cannot reach
 
 ## What changed since the previous version
 
-The previous version had five agents. This one has six. Statuses, routes and the two gates are unchanged.
+The previous version had five agents. This one has six. Statuses and the two gates are unchanged. Every route now goes through Spec and Spec Approval, config, docs and dependency chores have their own `chore` route, and `operation` is a new route; see the route table in `workflow/protocol.md`.
 
-- **Architect**, the sixth agent, owns the design. It takes the Planner's place in the Spec squad, which is now the Product Owner (leader), the Architect and the Reviewer. The Planner keeps the plan, the breakdown and the investigation route. The bug and refactor routes do not involve the Architect.
+- **Architect**, the sixth agent, owns the design. It takes the Planner's place in the Spec squad, which is now the Product Owner (leader), the Architect and the Reviewer. The Planner keeps the plan, the breakdown and the investigation route.
 - **Hard-to-reverse technical choices** (a partitioning scheme, a schema, a table format, a public interface) are no longer decided by agents. On the feature route the spec lists each one with its options, a recommendation and the reason, and the spec gate comment says that approving the spec approves them. The Implementer records each approved choice as an ADR in the same pull request. The Reviewer checks the change against the spec's design section and checks that the ADRs are there.
 - **Component docs.** A project's `AGENTS.md` may carry a component table: which version of each external system the project runs, and where the official docs for that version are. Agents consult them when unsure. A cited passage counts as evidence, and the Reviewer may block a change that contradicts one without reproducing a failure.
 - **Knowledge packs** for Airflow, Spark and Trino. Each says how to find things in that component's docs and carries a checklist of behaviour that differs between versions. The Architect, Planner, Implementer and Reviewer have them. The triage comment gained a `知識包` line naming the components a ticket touches.

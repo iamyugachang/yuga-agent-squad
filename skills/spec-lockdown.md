@@ -1,6 +1,6 @@
 # Spec lockdown
 
-How a feature ticket goes from a raw request to a locked spec. The Product Owner runs it; the Architect and Reviewer take part. The discussion runs in rounds: diverge, converge, direction check. When the direction is settled, the Product Owner drafts the spec, the members review it, and the spec locks.
+How a ticket on any route goes from a raw request to a locked spec. The Product Owner runs it; the Architect and Reviewer take part. The discussion runs in rounds: diverge, converge, direction check. When the direction is settled, the Product Owner drafts the spec, the members review it, and the spec locks.
 
 ## 1. Read the two settings
 
@@ -134,7 +134,7 @@ Replace the ticket description with the spec, keeping the requester's original t
 
 Then pass the spec gate in one of two ways. Read the Reviewer's latest `**必停項目判定**` table, the one on the current draft.
 
-**Auto-pass** when the Review mode is Auto and every row of that table reads 無. Post this comment, then move the ticket to Spec Approval, then move it on to the route's next status (`feature`: Plan). Both moves are yours, in that order, as the last actions of your run; the protocol allows this one move out of a gate.
+**Auto-pass** when the Review mode is Auto and every row of that table reads 無. Post this comment, then move the ticket to Spec Approval, then move it on to the route's next status (`bug`, `chore`, `operation`: In Progress; `feature`, `refactor`, `investigation`: Plan). Both moves are yours, in that order, as the last actions of your run; the protocol allows this one move out of a gate.
 
 ```
 **Gate：spec（自動通過）**
