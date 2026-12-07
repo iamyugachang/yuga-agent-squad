@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync squad.json (skills, agents, squads, workflow) into the current Multica workspace.
+"""Sync squad.json (skills, agents, squads, workflow, properties, views) into the current Multica workspace.
 
 One way: repo -> Multica. Prints the changes it would make; pass --apply to make them.
 Uses the `multica` CLI's current login and workspace. Standard library only.
@@ -35,6 +35,26 @@ def sha256(rel):
 
 def same(a, b):
     return (a or "").strip() == (b or "").strip()
+
+
+def property_differences(cfg, current):
+    """Fields of a saved property that differ from squad.json. Option names count in order; colours do not."""
+    return [field for field, differs in (
+        ("description", not same(current.get("description"), cfg["description"])),
+        ("options", [o["name"] for o in (current.get("config") or {}).get("options") or []] != cfg["options"]),
+    ) if differs]
+
+
+def view_differences(cfg, current, keys):
+    """Parts of a saved view that differ from squad.json. `keys` maps status names to status keys.
+    The view must filter on exactly the listed statuses; other display settings are left to the person."""
+    query, display = current.get("query") or {}, current.get("display") or {}
+    statuses = sorted(keys.get(s, s) for s in cfg["statuses"])
+    return [part for part, differs in (
+        ("scope variant", current.get("scope_variant") != cfg["scope_variant"]),
+        ("filters", set(query) - {"statusFilters"} or sorted(query.get("statusFilters") or []) != statuses),
+        ("layout", display.get("viewMode") != cfg["view_mode"]),
+    ) if differs]
 
 
 class Sync:
@@ -188,6 +208,39 @@ class Sync:
                     "--handler", target_id or kind, "--instructions-file", str(ROOT / step["instructions_file"]),
                     "--next", key(step.get("next")), "--back", key(step.get("back")))
 
+    def properties(self, wanted):
+        current = {p["name"]: p for p in multica("property", "list")}
+        for cfg in wanted:
+            name, options = cfg["name"], [arg for option in cfg["options"] for arg in ("--option", option)]
+            have = current.get(name)
+            if not have:
+                self.do(f"create property {name} ({cfg['type']}: {', '.join(cfg['options'])})", "property", "create",
+                        "--name", name, "--type", cfg["type"], "--description", cfg["description"], *options)
+            elif have["type"] != cfg["type"]:
+                sys.exit(f"property {name} is {have['type']} in Multica but {cfg['type']} in squad.json; "
+                         "a property's type cannot change")
+            else:
+                fields = property_differences(cfg, have)
+                if fields:
+                    self.do(f"update property {name} ({', '.join(fields)})", "property", "update", have["id"],
+                            "--description", cfg["description"], *options)
+
+    def views(self, wanted):
+        keys = {s["name"]: s["key"] for s in multica("issue-status", "list")}
+        saved = multica("view", "list")
+        for cfg in wanted:
+            name = cfg["name"]
+            have = next((v for v in saved if v["name"] == name and v["scope_type"] == cfg["scope"]), None)
+            filters = [arg for status in cfg["statuses"] for arg in ("--status", status)]
+            shape = ["--scope-variant", cfg["scope_variant"], *filters, "--view-mode", cfg["view_mode"]]
+            summary = f"{cfg['scope']} {cfg['scope_variant']}: {', '.join(cfg['statuses'])}; {cfg['view_mode']}"
+            if not have:
+                self.do(f"create view {name} ({summary})", "view", "create", "--name", name, "--scope", cfg["scope"], *shape)
+            else:
+                parts = view_differences(cfg, have, keys)
+                if parts:
+                    self.do(f"update view {name} ({', '.join(parts)})", "view", "update", have["id"], "--clear-filters", *shape)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -202,6 +255,8 @@ def main():
     agent_ids = sync.agents(cfg["agents"], read(cfg["protocol_file"]), skill_ids)
     squad_ids = sync.squads(cfg["squads"], agent_ids)
     sync.workflow(cfg["workflow"], agent_ids, squad_ids)
+    sync.properties(cfg.get("properties", []))
+    sync.views(cfg.get("views", []))
     if sync.changes == 0:
         print("in sync")
     elif not args.apply:

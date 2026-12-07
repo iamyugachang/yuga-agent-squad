@@ -81,6 +81,29 @@
       ]
     }
   ],
+  "properties": [
+    {
+      "name": "Review mode",
+      "type": "select",
+      "description": "How much the requester takes part; only a person sets it, unset means Standard. Auto: stop only for a mandatory stop, otherwise the spec gate passes automatically. Standard: confirm the direction after the first round; the spec gate waits. Intensive: confirm the direction after every round; the spec gate waits.",
+      "options": ["Auto", "Standard", "Intensive"]
+    },
+    {
+      "name": "Discussion depth",
+      "type": "select",
+      "description": "How wide the discussion diverges; the Orchestrator sets it at triage when unset. Low: the Product Owner alone, 1-2 approaches. Medium: with the Architect, at least 2 each. High: with the Architect and the Reviewer, at least 3 each.",
+      "options": ["Low", "Medium", "High"]
+    }
+  ],
+  "views": [
+    {
+      "name": "Waiting on me",
+      "scope": "my",
+      "scope_variant": "assigned",
+      "statuses": ["Spec Approval", "in_review", "blocked"],
+      "view_mode": "list"
+    }
+  ],
   "workflow": {
     "name": "Delivery",
     "description": "Request to reviewed pull request, with a spec gate and a pull request gate.",
