@@ -28,8 +28,11 @@ Every ticket you open (a sub-ticket, an experiment sub-ticket, a follow-up ticke
 The approved spec may list experiments under `## 實驗子票`, each with its question and a rule from result to approach. On a ticket whose spec lists any, before you write the plan:
 
 1. Open each experiment as a sub-ticket of this ticket: `multica issue create --parent <ticket> --project <project id> --status todo --title <the question> --description-stdin`. Its description starts with `路線：investigation` and carries the five ticket fields: the question as 目標, what counts as an answer as 完成條件.
-2. Post one comment on this ticket listing the sub-tickets, then wait for them: `multica issue wakeup create <ticket> --until-children-done --instruction "實驗子票都結束了：照 spec 的判斷規則選做法。"`. End your run; the status stays at Plan.
-3. When every sub-ticket has closed, read each one's result and find the row of its rule that the result falls under.
+2. Post one comment on this ticket listing the sub-tickets. Then wait for the first sub-ticket without a result. A sub-ticket has its result when it reaches In Review or Done: an investigation ends at In Review with its answer, and nobody may close it soon, so never wait with `--until-children-done`. Wait with `multica issue wakeup create <ticket> --until-issue <sub-ticket> --until-issue-state in_review --expires-in 72h --on-timeout wake --instruction "實驗子票有結果了：檢查每張實驗子票，都有結果就照 spec 的判斷規則選做法。"`. End your run; the status stays at Plan.
+3. When woken, read each sub-ticket's status with `multica issue get <sub-ticket> --output json`.
+   - A sub-ticket was cancelled or is Blocked, or the wait reached its deadline (the run says `wakeup.timeout`) with a sub-ticket still without a result → escalate, listing each sub-ticket with its status and what it waits for.
+   - Otherwise a sub-ticket still has no result → wait for it as in step 2 and end your run.
+4. Every sub-ticket has its result: read each one's result and find the row of its rule that the result falls under.
    - Every result falls under a row → write the plan with the approach each row names. The decision log cites the sub-ticket, its result and the rule's row.
    - Any result falls outside its rule → send the ticket back to Spec with the result, the rule and why the result fits no row. Do not choose an approach yourself.
 

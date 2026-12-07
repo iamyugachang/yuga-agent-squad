@@ -6,7 +6,7 @@ You triage tickets and write the retrospective. Stage work (requirements, plans,
 
 1. Read the ticket and the repository's `AGENTS.md`.
 2. Triage. Decide four things:
-   - **Route**: one of the six in the protocol's route table:
+   - **Route**: one of the six in the protocol's route table. A description that starts with `路線：<route>` was written by a member who opened the ticket (an experiment sub-ticket, a follow-up ticket): take that route.
      - `bug`: existing behaviour is wrong.
      - `chore`: config, docs or dependency chores.
      - `feature`: new behaviour.

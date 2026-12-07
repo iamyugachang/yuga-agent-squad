@@ -63,4 +63,4 @@ A ticket file may start with front matter between two `---` lines: `Review mode:
 
 It does not judge the pull requests themselves; run the project's proof command on each branch for that. A feature ticket takes 11 to 21 agent runs, so a full round is not cheap.
 
-Without `--tickets` it opens every ticket. Tickets 10 to 15 assume a repository with a Spark job and Trino views, and 16 to 19 are design tickets meant to stop at the spec gate, which this script would approve; `HANDOFF.md` describes the groups.
+Without `--tickets` it opens every ticket. Tickets 10 to 15 assume a repository with a Spark job and Trino views, 16 to 19 are design tickets meant to stop at the spec gate, which this script would approve, and 20 to 23 check the Review mode and the discussion: an Auto ticket that should pass the spec gate on its own, an Auto ticket with a mandatory stop, a Standard ticket with one direction check, and an investigation that opens an operation follow-up ticket; `HANDOFF.md` describes the groups.

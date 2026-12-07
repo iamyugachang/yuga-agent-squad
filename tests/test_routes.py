@@ -115,12 +115,12 @@ class Workflow(unittest.TestCase):
 
     def test_steps_that_route_by_route_name_each_routes_next_status(self):
         """A step whose instructions send tickets on by route must cover every route that passes through it,
-        each to the route's next status. The Spec step is checked separately below."""
+        each to the route's next status."""
         checked = []
         for step in STEPS:
             status = key(name(step))
             moves = named_moves(step) if "instructions_file" in step else {}
-            if not moves or status == "spec":
+            if not moves:
                 continue
             checked.append(status)
             for route, statuses in ROUTES.items():
@@ -132,15 +132,15 @@ class Workflow(unittest.TestCase):
         self.assertIn("review", checked)
         self.assertIn("in_progress", checked)
 
-    def test_spec_step_names_where_each_route_goes_after_an_auto_pass_and_operation_never_auto_passes(self):
-        """On an auto-pass the Product Owner moves the ticket through Spec Approval to the route's next status.
-        An operation's Spec Approval is the runbook gate: only the requester moves it on."""
-        moves = named_moves(self.step("spec"))
-        for route, statuses in ROUTES.items():
-            with self.subTest(route=route):
-                want = None if route == "operation" else {statuses[statuses.index("spec_approval") + 1]}
-                self.assertEqual(moves.get(route), want)
-
+    def test_auto_pass_takes_the_next_status_from_the_protocols_route_table(self):
+        """The status after Spec Approval is listed once per route, in the Spec Approval step, which the tests above
+        check against the route table. The Spec step and the spec-lockdown skill point to the route table."""
+        self.assertEqual(named_moves(self.step("spec")), {})
+        for rel in (self.step("spec")["instructions_file"], "skills/spec-lockdown.md"):
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            with self.subTest(file=rel):
+                self.assertIn("route table", text)
+                self.assertNotRegex(text, r"`(bug|chore)`[^\n]*(In Progress|Plan)")
 
 if __name__ == "__main__":
     unittest.main()
