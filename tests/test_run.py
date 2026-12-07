@@ -295,6 +295,30 @@ class OperationFollowUp(unittest.TestCase):
         self.assertIn("spec_approval>in_progress", child_row["note"])
 
 
+class Report(unittest.TestCase):
+    def test_timeline_details_sent_as_json_text_are_read_without_changing_the_timeline(self):
+        timeline = [{"action": "status_changed", "actor_type": "agent", "details": '{"from": "todo", "to": "spec"}'},
+                    {"action": "status_changed", "actor_type": "agent",
+                     "details": '{"from": "spec", "to": "spec_approval"}'},
+                    {"action": "status_changed", "actor_type": "agent",
+                     "details": '{"from": "spec_approval", "to": "in_progress"}'}]
+        before = [dict(e) for e in timeline]
+        issues = {"i1": {"identifier": "LAB-1", "status": "in_progress", "timeline": timeline, "properties": [],
+                         "comments": [triage("bug"), comment("**Gate：spec（自動通過）**\n…", "2")]}}
+        original, run.multica = run.multica, FakeMultica(issues)
+        try:
+            row = run.Ticket({"id": "i1", "identifier": "LAB-1"}, "01-bug", run.VIEW).report()
+        finally:
+            run.multica = original
+        self.assertEqual(timeline, before)
+        self.assertEqual(row["history"], "spec > spec_approval > in_progress")
+        self.assertTrue(row["auto_passed"])
+
+    def test_the_view_the_runner_checks_is_one_squad_json_defines(self):
+        squad = run.json.loads(run.SQUAD.read_text(encoding="utf-8"))
+        self.assertIn(run.VIEW, [v["name"] for v in squad["views"]])
+
+
 class QuotaRunsOut(unittest.TestCase):
     def test_a_run_refused_for_balance_stops_the_round(self):
         answers = {("issue", "get"): {"status": "spec"},

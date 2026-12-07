@@ -32,6 +32,7 @@ from pathlib import Path
 TICKETS = Path(__file__).resolve().parent / "tickets"
 SQUAD = Path(__file__).resolve().parent.parent / "squad.json"
 REVIEW_MODE = "Review mode"   # the property whose value a sub-ticket is reported with
+VIEW = "Waiting on me"        # the saved view in squad.json that should list a ticket waiting at a gate
 ANSWER = "都照建議。"
 NUDGE = "這張票停住了，請目前階段的負責人繼續。"
 GATE = "in_review"
@@ -81,10 +82,19 @@ def spec_gate_action(route, comments):
     return "approve", nexts[0]
 
 
+def status_moves(events):
+    """(from, to, moved by an agent) for each status change in a timeline; details may come as JSON text."""
+    moves = []
+    for e in events:
+        if e.get("action") == "status_changed":
+            details = e["details"] if isinstance(e["details"], dict) else json.loads(e["details"])
+            moves.append((details["from"], details["to"], e.get("actor_type") == "agent"))
+    return moves
+
+
 def auto_passed(events, comments):
     """An agent moved the ticket out of Spec Approval and left an auto-pass gate comment."""
-    moved_out = any(e.get("action") == "status_changed" and e.get("actor_type") == "agent"
-                    and e["details"]["from"] == "spec_approval" for e in events)
+    moved_out = any(agent and frm == "spec_approval" for frm, _, agent in status_moves(events))
     return moved_out and any(AUTO_PASS.match((c.get("content") or "").strip()) for c in comments)
 
 
@@ -300,13 +310,8 @@ class Ticket:
 
     def report(self):
         events = multica("issue", "timeline", self.id)
-        moves, by_agent = [], []
-        for event in events:
-            if event.get("action") == "status_changed":
-                details = event["details"] if isinstance(event["details"], dict) else json.loads(event["details"])
-                event["details"] = details
-                moves.append((details["from"], details["to"]))
-                by_agent.append(event.get("actor_type") == "agent")
+        moved = status_moves(events)
+        moves, by_agent = [(frm, to) for frm, to, _ in moved], [agent for _, _, agent in moved]
         comments = by_time(multica("issue", "comment", "list", self.id))
         route = triage_route(comments)
         allowed = ROUTES.get(route)
@@ -434,16 +439,17 @@ def main():
         return
     if not args.project:
         parser.error("--project is required unless --parse-only is given")
-    view = squad["views"][0]["name"]
+    if not any(v["name"] == VIEW for v in squad.get("views", [])):
+        sys.exit(f"squad.json defines no {VIEW} view")
     have = {p["name"] for p in multica("property", "list") or []}
     missing = sorted({name for _, t in files for name in t.settings} - have)
-    if missing or not any(v["name"] == view for v in multica("view", "list") or []):
-        sys.exit(f"the workspace lacks {', '.join(missing) or 'the ' + view + ' view'}; run sync.py --apply first")
+    if missing or not any(v["name"] == VIEW for v in multica("view", "list") or []):
+        sys.exit(f"the workspace lacks {', '.join(missing) or 'the ' + VIEW + ' view'}; run sync.py --apply first")
     rows, stopped = [], False
     for number in range(1, args.rounds + 1):
         if stopped:
             break
-        results, stopped = run_round(args.project, files, args.max_minutes, view)
+        results, stopped = run_round(args.project, files, args.max_minutes, VIEW)
         rows += [{"round": number, **row} for row in results]
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
