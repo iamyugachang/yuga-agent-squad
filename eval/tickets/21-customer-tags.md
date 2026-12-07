@@ -2,6 +2,7 @@
 Review mode: Auto
 expect stops at spec gate: yes
 expect auto-passed: no
+expect direction checks: 0
 expect mandatory stops: a
 expect sub-tickets: none
 expect ends at: in_review

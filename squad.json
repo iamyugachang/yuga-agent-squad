@@ -85,7 +85,7 @@
     {
       "name": "Review mode",
       "type": "select",
-      "description": "How much the requester takes part; only a person sets it, unset means Standard. Auto: stop only for a mandatory stop, otherwise the spec gate passes automatically. Standard: confirm the direction after the first round; the spec gate waits. Intensive: confirm the direction after every round; the spec gate waits.",
+      "description": "How much the requester takes part; only a person sets it, unset means Standard. Auto: no direction check; the spec gate passes automatically unless the Reviewer flags a mandatory stop. Standard: confirm the direction after the first round; the spec gate waits. Intensive: confirm the direction after every round; the spec gate waits.",
       "options": ["Auto", "Standard", "Intensive"]
     },
     {

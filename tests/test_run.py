@@ -197,6 +197,18 @@ class InstructionsMatchRunner(unittest.TestCase):
         self.assertEqual(run.mandatory_stops(gate), [])
 
 
+class DirectionChecksFollowReviewModeOnly(unittest.TestCase):
+    """A mandatory stop does not call for a direction check: the Reviewer's table stops the spec gate instead."""
+
+    def test_auto_ticket_with_a_mandatory_stop_expects_no_direction_check_and_a_spec_gate_stop(self):
+        ticket = run.parse_ticket((Path(__file__).resolve().parent.parent / "eval/tickets/21-customer-tags.md")
+                                  .read_text(encoding="utf-8"), PROPERTIES)
+        self.assertEqual(ticket.settings, {"Review mode": "Auto"})
+        self.assertEqual(ticket.expect.get("direction checks"), 0)
+        self.assertEqual(ticket.expect["mandatory stops"], ["a"])
+        self.assertTrue(ticket.expect["stops at spec gate"])
+
+
 class FollowUpTickets(unittest.TestCase):
     """An investigation's Planner opens follow-up tickets and links them on the original ticket."""
     FOLLOW_UP = "0b5e6a3c-1d2f-4a5b-8c9d-0e1f2a3b4c5d"

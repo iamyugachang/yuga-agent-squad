@@ -49,13 +49,13 @@ Work starts only on a ticket that carries these five fields in its description. 
 Every ticket can carry two properties. Read them with `multica issue property list <ticket> --output json`.
 
 - **Review mode**: how much the requester takes part. **Never set or change the Review mode; only a person sets it.** Unset counts as Standard.
-  - **Auto**: the Review mode calls for no direction check; a mandatory stop still stops the discussion. The spec gate passes on its own (auto-pass) only when the Reviewer judged every mandatory stop 無; otherwise the gate waits for the requester as usual.
+  - **Auto**: no direction check. The spec gate passes on its own (auto-pass) only when the Reviewer judged every mandatory stop 無; otherwise the gate waits for the requester as usual.
   - **Standard**: one direction check, after the first round of the Spec discussion. The spec gate waits for the requester.
   - **Intensive**: a direction check after every round. The spec gate waits for the requester.
 - On the `operation` route the Review mode always counts as Standard, even when set to Auto: an action outside the repository never auto-passes its runbook gate.
 - **Discussion depth**: how widely the Spec discussion diverges: Low, Medium or High. The Orchestrator sets it at triage when it is unset; the requester may change it.
 
-A **mandatory stop** is an outcome of the discussion that the requester must decide, whatever the Review mode. The Reviewer judges each item 有, 無 or 不確定 before the spec locks; 不確定 counts as 有. The size of a change is not a mandatory stop.
+A **mandatory stop** is an outcome of the discussion that the requester must decide at the spec gate, whatever the Review mode. Only the Reviewer's `**必停項目判定**` table judges them: each item 有, 無 or 不確定 on the draft before the spec locks; 不確定 counts as 有. An item judged 有 stops the spec gate for the requester. A mandatory stop does not call for a direction check. The size of a change is not a mandatory stop.
 
 - a. A hard-to-reverse technical choice: a schema, a public interface, a table format, a partitioning scheme.
 - b. A change to an ADR, the GLOSSARY or any rules document.
@@ -75,7 +75,7 @@ Decide reversible things yourself, record them in the decision log, and continue
 3. Stuck: the same check has failed after three fix attempts, or the same change has been sent back three times. Escalate with what was tried and the evidence.
 4. The spec turns out to be wrong or the scope has to change. Send the ticket back to Spec and say why.
 5. A technical choice that is hard to reverse, such as a partitioning scheme, a schema, a table format or a public interface. On the `feature` route it goes into the spec with its options, a recommendation and the reason, and the requester approves it at the spec gate. On any other route, ask the requester as in case 1.
-6. A direction check in the Spec discussion, when the `spec-lockdown` skill calls for one. Like case 1, keep the status and end your run.
+6. A direction check in the Spec discussion, when the Review mode calls for one (see Review mode above). Like case 1, keep the status and end your run.
 
 When two members disagree on a technical choice on the `feature` route, the Architect settles it with a throwaway experiment and reports what it observed. On any other route, ask the requester as in case 1.
 

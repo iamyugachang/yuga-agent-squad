@@ -46,10 +46,9 @@ Every approach posted while diverging appears once: in a direction or under Êç®Ê
 
 ## 4. Direction check
 
-Stop for the requester when either holds:
+Stop for the requester only when the Review mode says so: **Standard**, after the first round only; **Intensive**, after every round; **Auto**, never.
 
-- the Review mode says so: **Standard**, after the first round only; **Intensive**, after every round; **Auto**, never;
-- the round raised a **mandatory stop**, whatever the Review mode: a hard-to-reverse technical choice; a change to an ADR, the GLOSSARY or a rules document; a question only the requester can answer; a scope that differs from the original request; a new way to calculate or define a number people already use; a new external dependency; permissions, credentials or security; an unresolved blocking objection, or the stall rule.
+A mandatory stop does not call for a direction check. The Reviewer judges the mandatory stops on the draft before the spec locks, and a flagged one stops the spec gate (step 9). A question only the requester can answer is still asked when it comes up, as the protocol's case 1 describes, whatever the Review mode.
 
 To stop, post this comment, then end your run. The status stays at Spec: a direction check is not a gate.
 
