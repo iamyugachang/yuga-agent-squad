@@ -159,5 +159,18 @@ class Compare(unittest.TestCase):
                                      {**self.ACTUAL, "mandatory stops": [], "sub-tickets": []}), [])
 
 
+class QuotaRunsOut(unittest.TestCase):
+    def test_a_run_refused_for_balance_stops_the_round(self):
+        answers = {("issue", "get"): {"status": "spec"},
+                   ("issue", "runs"): [{"status": "failed", "error": "402: Insufficient Balance"}]}
+        original, run.multica = run.multica, lambda *args, **_: answers[args[:2]]
+        try:
+            ticket = run.Ticket({"id": "i1", "identifier": "LAB-1"}, "20-retry-setting", "Waiting on me")
+            with self.assertRaises(run.LimitReached):
+                ticket.poll()
+        finally:
+            run.multica = original
+
+
 if __name__ == "__main__":
     unittest.main()

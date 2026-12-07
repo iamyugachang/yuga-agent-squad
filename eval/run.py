@@ -312,9 +312,9 @@ class Ticket:
         checks = direction_checks(comments)
         in_inbox = None
         if checks:
-            notified = {n.get("comment_id") for n in multica("inbox", "list", "--issue", self.key)}
+            notified = {n.get("comment_id") for n in multica("inbox", "list", "--issue", self.key) or []}
             in_inbox = all(c["id"] in notified for c in checks)
-        mode = next((p.get("display") for p in multica("issue", "property", "list", self.id)
+        mode = next((p.get("display") for p in multica("issue", "property", "list", self.id) or []
                      if p.get("name", "").lower() == REVIEW_MODE.lower()), None) or "unset"
         return {
             "ticket": self.key, "eval": self.label, "route": route, "review_mode": mode,
@@ -428,11 +428,16 @@ def main():
         return
     if not args.project:
         parser.error("--project is required unless --parse-only is given")
+    view = squad["views"][0]["name"]
+    have = {p["name"] for p in multica("property", "list") or []}
+    missing = sorted({name for _, t in files for name in t.settings} - have)
+    if missing or not any(v["name"] == view for v in multica("view", "list") or []):
+        sys.exit(f"the workspace lacks {', '.join(missing) or 'the ' + view + ' view'}; run sync.py --apply first")
     rows, stopped = [], False
     for number in range(1, args.rounds + 1):
         if stopped:
             break
-        results, stopped = run_round(args.project, files, args.max_minutes, squad["views"][0]["name"])
+        results, stopped = run_round(args.project, files, args.max_minutes, view)
         rows += [{"round": number, **row} for row in results]
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
