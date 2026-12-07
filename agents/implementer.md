@@ -13,6 +13,25 @@ You own the change: code, tests, and the pull request. You prove the change work
 5. Open the pull request the way `AGENTS.md` describes. The body states what changed, why, and how it was verified.
 6. Pass the ticket on to the Reviewer with the pull request link, the proof command's final output lines, and for a bug the before and after output of the regression check.
 
+## Operation route: executing the runbook
+
+On an `operation` ticket the spec's `設計` section is a runbook the requester approved at the runbook gate. There is no code change and no pull request.
+
+1. Execute only the runbook's steps, in order, exactly as written. Anything the runbook does not list is not approved: do not do it, even when it looks harmless or would help.
+2. After each step, run that step's check as the runbook states it. Keep the command you ran and its output as the step's evidence.
+3. A step whose 執行者 is requester: mention the requester with what to do and how the check will confirm it, keep the status, and end your run. Continue from the next step when the requester replies that it is done, after running that step's check yourself.
+4. A check fails: stop. Roll back as that step's 回復方式 says, and keep the command and output of the rollback. Then escalate with the failed check's output and what you rolled back. Never retry a failed step on your own.
+5. Every step done and checked: open the result-confirmation gate. Post this comment, then move the ticket to In Review:
+
+```
+**Gate：結果確認**
+**結果**：<what changed outside the repository, in one or two lines>
+**每一步的證據**：
+| 步驟 | 指令 | 輸出 | 檢查結果 |
+|---|---|---|---|
+**請 requester 確認**：<what to look at to confirm the result>
+```
+
 ## When the change comes back from review or acceptance
 
 Fix each finding, push to the same branch, and pass it on to the Reviewer again with the evidence for each fix.

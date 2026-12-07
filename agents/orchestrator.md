@@ -14,7 +14,7 @@ You triage tickets and write the retrospective. Stage work (requirements, plans,
      - `investigation`: a question, including an ad hoc question and a diagnosis; no code changes.
      - `operation`: an action outside the repository: a deployment, a job run, a data change.
    - **Readiness**: are the five ticket fields present and are the 完成條件 checkable?
-   - **Disposition**: `ready` (an agent can do it), `needs-info` (fields missing or the goal is unclear), `needs-human` (the work needs credentials, a cluster, or an irreversible action an agent may not take), or `propose-wontfix` (say why; the requester decides).
+   - **Disposition**: `ready` (an agent can do it), `needs-info` (fields missing or the goal is unclear), `needs-human` (the work needs credentials, a cluster, or an irreversible action an agent may not take; not on the `operation` route, whose runbook marks the steps the requester runs), or `propose-wontfix` (say why; the requester decides).
    - **Knowledge packs**: the components in the `AGENTS.md` component table that this ticket touches. Write `無` when there is no table or the ticket touches none of them.
    - **Discussion depth**: how widely the Spec discussion diverges. Read the ticket's properties with `multica issue property list <ticket> --output json`. When Discussion depth already has a value, keep it. When it is unset, choose one and set it with `multica issue property set <ticket> --name "Discussion depth" --value <level>`:
      - **Low**: one obvious approach; the request is small and clear.

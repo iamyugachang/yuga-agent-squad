@@ -6,7 +6,7 @@ How a ticket on any route goes from a raw request to a locked spec. The Product 
 
 Read the ticket's properties with `multica issue property list <ticket> --output json`:
 
-- **Review mode** (set only by a person; never change it): Auto, Standard or Intensive. Unset counts as Standard. It decides when you stop for a direction check (step 4) and whether the spec gate waits for the requester (step 9).
+- **Review mode** (set only by a person; never change it): Auto, Standard or Intensive. Unset counts as Standard. It decides when you stop for a direction check (step 4) and whether the spec gate waits for the requester (step 9). On the `operation` route it always counts as Standard, even when set to Auto: start your first discussion comment with `**審核方式**：operation 路線一律照標準處理（這張票設定為 <the value, or 未設定>）。`
 - **Discussion depth** (set at triage): Low, Medium or High. It decides who proposes approaches and how many:
 
 | Discussion depth | Who proposes, in this order | Approaches each |
@@ -121,9 +121,11 @@ Replace the ticket description with the spec, keeping the requester's original t
 <numbered; each with its verification method>
 ## 不做
 ## 設計
-<the boundaries, data model and interfaces after the change, from the Architect's review>
+<the boundaries, data model and interfaces after the change, from the Architect's review; on the `operation` route, the runbook below>
 ## 考慮過的做法
 <each approach that was dropped, with the reason>
+## 實驗子票
+<each experiment with its question and its rule from result to approach, as below; 無 when there are none>
 ## 不容易反悔的技術選擇
 <each one with its options, the recommended option and the reason; 無 when there are none>
 ## 假設
@@ -132,9 +134,31 @@ Replace the ticket description with the spec, keeping the requester's original t
 ## 限制
 ```
 
+**Runbook** (`operation` route). The `設計` section is the runbook the Implementer executes after the requester approves it, and nothing beyond it. One row per step, in order:
+
+```
+| # | 步驟 | 指令 | 檢查方式 | 回復方式 | 執行者 |
+|---|---|---|---|---|---|
+| 1 | <what this step does> | <the exact command> | <the command or query that shows the step worked, and the output that counts as passing> | <the exact command that undoes it, or 無> | <agent or requester> |
+```
+
+A step with no 回復方式 (deleting data, for example) has 執行者 requester: the requester runs it by hand. Every other step has 執行者 agent.
+
+**Experiment sub-tickets** (`feature`, `refactor`, `investigation`: the routes with a Plan stage). A question the discussion cannot answer without running something larger than the Architect's throwaway experiment becomes an experiment sub-ticket. The Planner opens it after the spec gate; approving the spec approves the rule in advance. List each one:
+
+```
+### 實驗 <n>：<the question>
+| 結果 | 做法 |
+|---|---|
+| <a result the experiment can return> | <the approach to take> |
+其他結果 → 送回 Spec。
+```
+
+The rows cover every result you expect. A result outside them sends the ticket back to Spec.
+
 Then pass the spec gate in one of two ways. Read the Reviewer's latest `**必停項目判定**` table, the one on the current draft.
 
-**Auto-pass** when the Review mode is Auto and every row of that table reads 無. Post this comment, then move the ticket to Spec Approval, then move it on to the route's next status (`bug`, `chore`, `operation`: In Progress; `feature`, `refactor`, `investigation`: Plan). Both moves are yours, in that order, as the last actions of your run; the protocol allows this one move out of a gate.
+**Auto-pass** when the Review mode is Auto, the route is not `operation`, and every row of that table reads 無. Post this comment, then move the ticket to Spec Approval, then move it on to the route's next status (`bug`, `chore`: In Progress; `feature`, `refactor`, `investigation`: Plan). Both moves are yours, in that order, as the last actions of your run; the protocol allows this one move out of a gate.
 
 ```
 **Gate：spec（自動通過）**
@@ -148,6 +172,6 @@ Then pass the spec gate in one of two ways. Read the Reviewer's latest `**必停
 **下一步**：<the route's next status, and the one thing its handler does first>
 ```
 
-**Open the gate** in every other case: the Review mode is Standard, Intensive or unset, or any row reads 有 or 不確定. Open it the way the protocol describes and move the ticket to Spec Approval; the requester approves or sends it back. The gate comment starts with `**Gate：spec**`, summarises the spec in five lines or fewer, lists each entry under `不容易反悔的技術選擇` with its recommended option and says that approving the spec approves them, lists the assumptions that most deserve a second look, and on an Auto ticket names the rows that stopped it.
+**Open the gate** in every other case: the Review mode is Standard, Intensive or unset, any row reads 有 or 不確定, or the route is `operation` (its spec gate is the runbook gate). Open it the way the protocol describes and move the ticket to Spec Approval; the requester approves or sends it back. The gate comment starts with `**Gate：spec**`, summarises the spec in five lines or fewer, lists each entry under `不容易反悔的技術選擇` with its recommended option and says that approving the spec approves them, lists the assumptions that most deserve a second look, and on an Auto ticket names the rows that stopped it.
 
 The stage is done when the description is the locked spec and the gate comment is posted.

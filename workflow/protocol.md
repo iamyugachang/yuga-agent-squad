@@ -32,7 +32,7 @@ Every route is discussed in Spec and passes the spec gate.
 
 Spec Approval and In Review are gates: they belong to the requester. Agents move tickets into a gate and never out of one, with one exception: on an **auto-pass** (see Review mode below) the Product Owner moves the ticket into Spec Approval and then out to the route's next status. The pull request gate (In Review) has no exception, whatever the Review mode. Agents never merge.
 
-A gate comment starts with `**Gate：spec**` or `**Gate：pull request**` and states exactly what the requester is asked to decide. An auto-pass leaves a gate comment too, starting with `**Gate：spec（自動通過）**`, so the requester can later see why the gate did not stop. A pull request gate comment ends by mentioning the Orchestrator with `請寫回顧`.
+A gate comment starts with `**Gate：spec**`, `**Gate：pull request**` or, on the `operation` route, `**Gate：結果確認**` (the result confirmation at In Review), and states exactly what the requester is asked to decide. An auto-pass leaves a gate comment too, starting with `**Gate：spec（自動通過）**`, so the requester can later see why the gate did not stop. A pull request gate comment ends by mentioning the Orchestrator with `請寫回顧`.
 
 ## Ticket fields
 
@@ -52,6 +52,7 @@ Every ticket can carry two properties. Read them with `multica issue property li
   - **Auto**: the Review mode calls for no direction check; a mandatory stop still stops the discussion. The spec gate passes on its own (auto-pass) only when the Reviewer judged every mandatory stop 無; otherwise the gate waits for the requester as usual.
   - **Standard**: one direction check, after the first round of the Spec discussion. The spec gate waits for the requester.
   - **Intensive**: a direction check after every round. The spec gate waits for the requester.
+- On the `operation` route the Review mode always counts as Standard, even when set to Auto: an action outside the repository never auto-passes its runbook gate.
 - **Discussion depth**: how widely the Spec discussion diverges: Low, Medium or High. The Orchestrator sets it at triage when it is unset; the requester may change it.
 
 A **mandatory stop** is an outcome of the discussion that the requester must decide, whatever the Review mode. The Reviewer judges each item 有, 無 or 不確定 before the spec locks; 不確定 counts as 有. The size of a change is not a mandatory stop.
@@ -70,7 +71,7 @@ A **mandatory stop** is an outcome of the discussion that the requester must dec
 Decide reversible things yourself, record them in the decision log, and continue. Stop for the requester only in these cases:
 
 1. A question only the requester can answer: intent, priority, scope. Ask in one batch: numbered, each with your recommended answer, worded so that "yes" accepts it. Mention the requester, keep the status, and end your run; the requester's reply starts your next run.
-2. An irreversible action: merge, deploy, deleting data, anything outside the repository.
+2. An irreversible action: merge, deploy, deleting data, anything outside the repository. On an `operation` ticket the requester decides these at the runbook gate: the approved runbook's steps may run, nothing else may.
 3. Stuck: the same check has failed after three fix attempts, or the same change has been sent back three times. Escalate with what was tried and the evidence.
 4. The spec turns out to be wrong or the scope has to change. Send the ticket back to Spec and say why.
 5. A technical choice that is hard to reverse, such as a partitioning scheme, a schema, a table format or a public interface. On the `feature` route it goes into the spec with its options, a recommendation and the reason, and the requester approves it at the spec gate. On any other route, ask the requester as in case 1.

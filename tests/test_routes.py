@@ -112,13 +112,16 @@ class Workflow(unittest.TestCase):
         self.assertIn("todo", checked)
         self.assertIn("spec_approval", checked)
         self.assertIn("review", checked)
+        self.assertIn("in_progress", checked)
 
-    def test_spec_step_names_where_each_route_goes_after_the_spec_gate(self):
-        """On an auto-pass the Product Owner moves the ticket through Spec Approval to the route's next status."""
+    def test_spec_step_names_where_each_route_goes_after_an_auto_pass_and_operation_never_auto_passes(self):
+        """On an auto-pass the Product Owner moves the ticket through Spec Approval to the route's next status.
+        An operation's Spec Approval is the runbook gate: only the requester moves it on."""
         moves = named_moves(self.step("spec"))
         for route, statuses in ROUTES.items():
             with self.subTest(route=route):
-                self.assertEqual(moves.get(route), {statuses[statuses.index("spec_approval") + 1]})
+                want = None if route == "operation" else {statuses[statuses.index("spec_approval") + 1]}
+                self.assertEqual(moves.get(route), want)
 
 
 if __name__ == "__main__":
