@@ -1,4 +1,4 @@
-"""Tests for how sync.py decides a property or a view needs changing. Run with `python3 -m unittest discover tests`."""
+"""Tests for what sync.py changes in properties, views and agents. Run with `python3 -m unittest discover tests`."""
 import contextlib
 import io
 import sys
