@@ -297,17 +297,20 @@ class Ticket:
 
     def report(self):
         events = multica("issue", "timeline", self.id)
-        moves = []
+        moves, by_agent = [], []
         for event in events:
             if event.get("action") == "status_changed":
                 details = event["details"] if isinstance(event["details"], dict) else json.loads(event["details"])
                 event["details"] = details
                 moves.append((details["from"], details["to"]))
+                by_agent.append(event.get("actor_type") == "agent")
         comments = by_time(multica("issue", "comment", "list", self.id))
         route = triage_route(comments)
         allowed = ROUTES.get(route)
-        # Moves made by this script at a gate are part of the route; anything else off the map is a deviation.
-        off_route = [m for m in moves if allowed is None or m not in allowed]
+        # Moves made by this script at a gate are part of the route; anything else off the map is a deviation,
+        # and so is an agent moving an operation out of its runbook gate: operation never auto-passes.
+        off_route = [m for m, agent in zip(moves, by_agent) if allowed is None or m not in allowed
+                     or (route == "operation" and agent and m[0] == "spec_approval")]
         reached = self.status == GATE or (route == "operation" and self.status == "spec_approval")
         checks = direction_checks(comments)
         in_inbox = None

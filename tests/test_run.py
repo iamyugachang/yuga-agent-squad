@@ -197,6 +197,92 @@ class InstructionsMatchRunner(unittest.TestCase):
         self.assertEqual(run.mandatory_stops(gate), [])
 
 
+class FollowUpTickets(unittest.TestCase):
+    """An investigation's Planner opens follow-up tickets and links them on the original ticket."""
+    FOLLOW_UP = "0b5e6a3c-1d2f-4a5b-8c9d-0e1f2a3b4c5d"
+
+    def test_the_planners_follow_up_comment_links_the_ticket_the_runner_tracks(self):
+        text = template("agents/planner.md", "**後續票**")
+        link = [line for line in text.splitlines() if "mention://issue/" in line]
+        self.assertEqual(len(link), 1, "the template has one line standing for each follow-up ticket")
+        filled = text.replace(link[0], link[0].replace("<identifier>", "LAB-9").replace("<issue id>", self.FOLLOW_UP))
+        self.assertEqual(run.issue_mentions([comment(filled, "5")]), [self.FOLLOW_UP])
+
+
+class FakeMultica:
+    """Stands in for the multica CLI: per issue id, its status, comments, timeline and properties."""
+
+    def __init__(self, issues):
+        self.issues = issues
+
+    def __call__(self, *args, **_):
+        if args[0] == "inbox":
+            key = args[args.index("--issue") + 1]
+            issue = next(i for i in self.issues.values() if i["identifier"] == key)
+            return [{"comment_id": c["id"]} for c in issue["comments"]]
+        issue = self.issues[args[-1]]
+        return {("issue", "get"): {"status": issue["status"]}, ("issue", "runs"): [],
+                ("issue", "comment"): issue["comments"], ("issue", "timeline"): issue["timeline"],
+                ("issue", "property"): issue.get("properties", [])}[args[:2]]
+
+
+def triage(route, at="0"):
+    return comment(f"**分流**\n**路線**：{route} — 理由", at)
+
+
+class OperationFollowUp(unittest.TestCase):
+    """Test ticket 23: an investigation whose Planner opens an operation follow-up ticket."""
+
+    def run_follow_up(self, follow_up_timeline, follow_up_comments, follow_up_status):
+        ticket = run.parse_ticket((Path(__file__).resolve().parent.parent / "eval/tickets/23-missing-days.md")
+                                  .read_text(encoding="utf-8"), PROPERTIES)
+        issues = {
+            "p1": {"identifier": "LAB-8", "status": "in_review",
+                   "comments": [triage("investigation"), comment("**方向確認**\n…", "1"),
+                                comment("**Gate：spec**\n…", "2"),
+                                comment("**後續票**\n- [LAB-9](mention://issue/c1)：operation — 補跑三天", "3")],
+                   "timeline": [move("todo", "spec"), move("spec", "spec_approval"),
+                                move("spec_approval", "plan", actor="member"), move("plan", "in_review")],
+                   "properties": []},
+            "c1": {"identifier": "LAB-9", "status": follow_up_status, "comments": follow_up_comments,
+                   "timeline": follow_up_timeline, "properties": []},
+        }
+        original, run.multica = run.multica, FakeMultica(issues)
+        try:
+            parent = run.Ticket({"id": "p1", "identifier": "LAB-8"}, "23-missing-days", "Waiting on me", ticket.expect)
+            parent.stopped_at_gate, parent.status = True, "in_review"
+            child = run.Ticket({"id": "c1", "identifier": "LAB-9"}, "23-missing-days (sub-ticket)", "Waiting on me",
+                               parent=parent)
+            ended = child.poll() or child.poll()
+            return ended, child, run.reports([parent, child])
+        finally:
+            run.multica = original
+
+    def test_follow_up_without_review_mode_stops_at_its_runbook_gate_as_ticket_23_expects(self):
+        ended, child, (parent_row, child_row) = self.run_follow_up(
+            [move("todo", "spec"), move("spec", "spec_approval")],
+            [triage("operation"), comment("**方向確認**\n…", "1"), comment("**Gate：spec**\nrunbook", "2")],
+            "spec_approval")
+        self.assertTrue(ended)
+        self.assertIn("runbook gate", child.note)
+        self.assertEqual(parent_row["sub_tickets"], ["operation/unset"])
+        self.assertTrue(parent_row["matches_expected"], parent_row["note"])
+        self.assertTrue(child_row["reached_gate"])
+        self.assertEqual(child_row["deviations"], 0)
+        self.assertFalse(child_row["auto_passed"])
+
+    def test_an_agent_moving_an_operation_out_of_its_runbook_gate_leaves_the_route(self):
+        """Operation never auto-passes: only the requester approves a runbook."""
+        _, _, (_, child_row) = self.run_follow_up(
+            [move("todo", "spec"), move("spec", "spec_approval"), move("spec_approval", "in_progress"),
+             move("in_progress", "in_review")],
+            [triage("operation"), comment("**Gate：spec（自動通過）**\n…", "2")], "in_review")
+        self.assertTrue(child_row["auto_passed"])
+        self.assertEqual(child_row["deviations"], 1)
+        self.assertFalse(child_row["history_matches_route"])
+        self.assertIn("spec_approval>in_progress", child_row["note"])
+
+
 class QuotaRunsOut(unittest.TestCase):
     def test_a_run_refused_for_balance_stops_the_round(self):
         answers = {("issue", "get"): {"status": "spec"},
