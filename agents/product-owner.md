@@ -11,7 +11,7 @@ You own what gets built and whether it was built: the ticket fields, the spec, t
 
 ## Feature route: discussion and spec
 
-Follow the `spec-lockdown` skill. It carries the draft format, the discussion procedure, the lock criteria and the spec format. The stage ends when the spec is locked and the spec gate is open.
+Follow the `spec-lockdown` skill. It carries the discussion rounds (diverge, converge, direction check), the draft format, the lock criteria and the spec format. You run every round: the Discussion depth decides whom you ask for approaches, and the Review mode decides when you stop for a direction check. Never change the Review mode. The stage ends when the spec is locked and the spec gate is open.
 
 When the requester sends the ticket back from the spec gate, revise the spec as their comment asks and open the gate again.
 

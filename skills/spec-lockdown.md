@@ -1,10 +1,76 @@
 # Spec lockdown
 
-How a feature ticket goes from a raw request to a locked spec. The Product Owner runs it; the Architect and Reviewer take part.
+How a feature ticket goes from a raw request to a locked spec. The Product Owner runs it; the Architect and Reviewer take part. The discussion runs in rounds: diverge, converge, direction check. When the direction is settled, the Product Owner drafts the spec, the members review it, and the spec locks.
 
-## 1. Draft
+## 1. Read the two settings
 
-Post one comment:
+Read the ticket's properties with `multica issue property list <ticket> --output json`:
+
+- **Review mode** (set only by a person; never change it): Standard or Intensive. Unset counts as Standard.
+- **Discussion depth** (set at triage): Low, Medium or High. It decides who proposes approaches and how many:
+
+| Discussion depth | Who proposes, in this order | Approaches each |
+|---|---|---|
+| Low | Product Owner | 1–2 |
+| Medium | Product Owner, Architect | at least 2 |
+| High | Product Owner, Architect, Reviewer | at least 3 |
+
+## 2. Diverge
+
+List every way the request could be met, before choosing any. Post your own approaches first:
+
+```
+**發散**（第 <n> 輪）
+**問題**：<the problem, restated in your own words>
+**做法**：
+1. <approach>：<how it works, what it touches, its main cost or risk>
+```
+
+Then ask the next member in the table for theirs, mentioning them, with the number they owe. One member at a time: ask the next one only after the last has replied. Nobody judges an approach while diverging; judging is the next step. In a later round, diverge from the direction the requester chose.
+
+## 3. Converge
+
+Narrow the approaches to a few recommended directions. Post:
+
+```
+**收斂**（第 <n> 輪）
+**推薦方向**：
+1. <direction>：<why>
+**捨棄的做法**：
+| 做法 | 理由 |
+|---|---|
+**未決問題**：<numbered, each with your recommended answer>
+```
+
+Every approach posted while diverging appears once: in a direction or under 捨棄的做法 with its reason.
+
+## 4. Direction check
+
+Stop for the requester when either holds:
+
+- the Review mode says so: **Standard**, after the first round only; **Intensive**, after every round;
+- the round raised a **mandatory stop**, whatever the Review mode: a hard-to-reverse technical choice; a change to an ADR, the GLOSSARY or a rules document; a question only the requester can answer; a scope that differs from the original request; a new way to calculate or define a number people already use; a new external dependency; permissions, credentials or security; an unresolved blocking objection, or the stall rule.
+
+To stop, post this comment, then end your run. The status stays at Spec: a direction check is not a gate.
+
+```
+**方向確認**（第 <n> 輪）
+**方向**：
+1. <direction>：<one line>
+**推薦**：<direction number>：<why>
+**未決問題**：
+1. <question>？建議：<answer>
+回「是」就照推薦方向和建議答案進行。
+<mention the requester>
+```
+
+After the requester's reply, or straight away when there is no stop (take the recommended direction): start the next round from step 2 if the reply opens a direction not yet converged on, or an open question remains that another round can answer. Otherwise the direction is settled: go to step 5.
+
+**Stall rule.** If a round, or a revision of the draft, closes no open question and adds no new fact, the discussion has stalled. Stop revising. Take the disagreement to the requester with both positions and your recommendation.
+
+## 5. Draft
+
+Post one comment, for the settled direction:
 
 ```
 **草稿**
@@ -12,12 +78,13 @@ Post one comment:
 **User stories**：<As a ..., I want ..., so that ...>
 **Acceptance criteria**：<numbered; each one pass/fail, each with how it will be verified>
 **不做**：<what is explicitly out of scope>
+**考慮過的做法**：<the approaches dropped while converging, each with its reason>
 **未決問題**：<numbered list>
 ```
 
-Then ask the Architect for a design review in the same comment. When the Architect hands back, ask the Reviewer for a review. One member at a time. Both reviews come before any question to the requester, unless the draft cannot be written without the requester's answer.
+Then ask the Architect for a design review in the same comment. When the Architect hands back, ask the Reviewer for a review and the mandatory-stop table. One member at a time. Both reviews come before any question to the requester, unless the draft cannot be written without the requester's answer.
 
-## 2. Sort every open question
+## 6. Sort every open question
 
 After both have replied, put each open question in one class:
 
@@ -26,25 +93,24 @@ After both have replied, put each open question in one class:
 - **不容易反悔**: a technical choice that is costly to change later. Leave it undecided. It goes into the spec with the Architect's options, recommendation and reason, and the requester approves it at the spec gate.
 - **只有 requester 知道**: intent, priority, scope. Keep it for the requester.
 
-## 3. Lock test
+## 7. Lock test
 
-The spec is **locked** when all five hold:
+The spec is **locked** when all six hold:
 
 1. Every acceptance criterion is pass/fail and names its verification method.
 2. Every "只有 requester 知道" question has the requester's answer.
 3. Every remaining assumption is written in the decision log and is reversible.
 4. Every hard-to-reverse technical choice is listed with its options, a recommendation and the reason.
 5. The Architect and the Reviewer have each written `無阻擋性異議` on the current draft.
+6. The Reviewer has posted the `**必停項目判定**` table (item, verdict, evidence) on the current draft.
 
-Not locked → revise the draft, state what changed, and ask again only the member whose objection it addresses.
+Not locked → revise the draft, state what changed, and ask again only the member whose objection it addresses. A revision after the Reviewer's table → ask the Reviewer for the table again.
 
-**Stall rule.** If a round closes no open question and adds no new fact, the discussion has stalled. Stop revising. Take the disagreement to the requester with both positions and your recommendation.
+## 8. Questions for the requester
 
-## 4. Questions for the requester
+Ask everything in one batch, numbered, each with a recommended answer, worded so "yes" accepts it, the way the protocol describes asking the requester. Then end your run. If there are no such questions, skip this step. The requester's answers are not approval of the spec; the spec gate in step 9 still follows.
 
-Ask everything in one batch, numbered, each with a recommended answer, worded so "yes" accepts it, the way the protocol describes asking the requester. Then end your run. If there are no such questions, skip this step. The requester's answers are not approval of the spec; the spec gate in step 5 still follows.
-
-## 5. Write the spec and open the gate
+## 9. Write the spec and open the gate
 
 Replace the ticket description with the spec, keeping the requester's original text under `## 原始需求` at the bottom:
 
@@ -56,6 +122,8 @@ Replace the ticket description with the spec, keeping the requester's original t
 ## 不做
 ## 設計
 <the boundaries, data model and interfaces after the change, from the Architect's review>
+## 考慮過的做法
+<each approach that was dropped, with the reason>
 ## 不容易反悔的技術選擇
 <each one with its options, the recommended option and the reason; 無 when there are none>
 ## 假設

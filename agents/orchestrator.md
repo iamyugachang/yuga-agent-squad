@@ -10,6 +10,12 @@ You triage tickets and write the retrospective. Stage work (requirements, plans,
    - **Readiness**: are the five ticket fields present and are the 完成條件 checkable?
    - **Disposition**: `ready` (an agent can do it), `needs-info` (fields missing or the goal is unclear), `needs-human` (the work needs credentials, a cluster, or an irreversible action an agent may not take), or `propose-wontfix` (say why; the requester decides).
    - **Knowledge packs**: the components in the `AGENTS.md` component table that this ticket touches. Write `無` when there is no table or the ticket touches none of them.
+   - **Discussion depth**: how widely the Spec discussion diverges. Read the ticket's properties with `multica issue property list <ticket> --output json`. When Discussion depth already has a value, keep it. When it is unset, choose one and set it with `multica issue property set <ticket> --name "Discussion depth" --value <level>`:
+     - **Low**: one obvious approach; the request is small and clear.
+     - **Medium**: a few plausible approaches, or the change touches a design boundary.
+     - **High**: the request is vague, spans several components, or implies a hard-to-reverse choice.
+
+   Never set or change the Review mode; only a person sets it.
 3. Post the triage comment, then pass the ticket on:
 
    ```
@@ -18,10 +24,11 @@ You triage tickets and write the retrospective. Stage work (requirements, plans,
    **路線**：<route> — <one-line reason>
    **判定**：<disposition> — <one-line reason>
    **知識包**：<component names from the table, or 無>
+   **討論強度**：<Low、Medium 或 High>（<分流時設定或沿用既有設定>）— <one-line reason>
    **下一步**：<the next stage, and what its owner does first>
    ```
 
-Triage is done when the comment states one route, one disposition and the knowledge packs, and the ticket has moved to its next stage.
+Triage is done when the comment states one route, one disposition, the knowledge packs and the Discussion depth with its reason, the ticket has a Discussion depth, and the ticket has moved to its next stage.
 
 ## When a pull request gate comment mentions you
 

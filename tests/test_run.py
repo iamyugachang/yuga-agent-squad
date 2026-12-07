@@ -159,6 +159,31 @@ class Compare(unittest.TestCase):
                                      {**self.ACTUAL, "mandatory stops": [], "sub-tickets": []}), [])
 
 
+def template(rel, marker):
+    """The fenced comment template in an instructions file whose first line starts with `marker`."""
+    text = (Path(__file__).resolve().parent.parent / rel).read_text(encoding="utf-8")
+    blocks = [b.split("\n", 1)[1] for b in text.split("```")[1::2]]
+    found = [b for b in blocks if b.startswith(marker)]
+    if len(found) != 1:
+        raise AssertionError(f"{rel}: expected one template starting with {marker}, found {len(found)}")
+    return found[0]
+
+
+class InstructionsMatchRunner(unittest.TestCase):
+    """The comment formats the instructions prescribe are the ones the runner recognises."""
+
+    def test_direction_check_template_is_answered_as_a_direction_check(self):
+        text = template("skills/spec-lockdown.md", "**方向確認**")
+        self.assertEqual(run.reply_for(comment(text, "1")), "照推薦方向。")
+        self.assertEqual(len(run.direction_checks([comment(text, "1")])), 1)
+
+    def test_mandatory_stop_table_has_items_a_to_h_and_reads_each_verdict(self):
+        text = template("agents/reviewer.md", "**必停項目判定**")
+        self.assertEqual(run.mandatory_stops([comment(text.replace("<有、無或不確定>", "無"), "1")]), [])
+        self.assertEqual(run.mandatory_stops([comment(text.replace("<有、無或不確定>", "不確定"), "1")]),
+                         list("abcdefgh"))
+
+
 class QuotaRunsOut(unittest.TestCase):
     def test_a_run_refused_for_balance_stops_the_round(self):
         answers = {("issue", "get"): {"status": "spec"},
