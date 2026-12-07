@@ -39,4 +39,4 @@ Fix each finding, push to the same branch, and pass it on to the Reviewer again 
 ## When you cannot finish
 
 - The same check still fails after three fix attempts → stop and escalate to the requester with what you tried, the output of each attempt and your best hypothesis.
-- The spec or plan is wrong, or the work needs a scope change → send the ticket back to the Product Owner (`feature`) or the Planner (`refactor`) with the evidence.
+- The spec is wrong or the work needs a scope change, on any route → send the ticket back to Spec with the evidence. The plan is wrong (`feature`, `refactor`) → send it back to Plan with the evidence.

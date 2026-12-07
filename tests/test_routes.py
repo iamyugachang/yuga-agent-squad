@@ -76,6 +76,17 @@ class RouteTable(unittest.TestCase):
                 for frm, to in run.ROUTES[route] - forward_moves(statuses):
                     self.assertLess(statuses.index(to), statuses.index(frm), f"{frm} → {to}")
 
+    def test_runner_allows_the_send_backs_the_protocol_names(self):
+        """Protocol case 4: a wrong spec or a scope change goes back to Spec from any later stage that does work,
+        on every route; a wrong plan goes back to Plan. An experiment result outside its rule sends Plan to Spec."""
+        for route, statuses in ROUTES.items():
+            with self.subTest(route=route):
+                for stage in ("plan", "in_progress"):
+                    if stage in statuses:
+                        self.assertIn((stage, "spec"), run.ROUTES[route])
+                if "plan" in statuses and "in_progress" in statuses:
+                    self.assertIn(("in_progress", "plan"), run.ROUTES[route])
+
 
 class Workflow(unittest.TestCase):
     def step(self, status):
@@ -87,13 +98,20 @@ class Workflow(unittest.TestCase):
             with self.subTest(route=route):
                 self.assertLessEqual(set(statuses), keys)
 
-    def test_a_step_that_every_route_leaves_the_same_way_names_that_status_as_next(self):
+    def test_a_step_names_next_only_when_every_route_leaves_it_the_same_way(self):
+        """`next` is a single hint in the agent's brief, not enforced. Where it depends on the route it is left
+        unset, so squad.json never names a status that is wrong for some route; the step's text decides."""
         for step in STEPS:
             status = key(name(step))
             nexts = {to for statuses in ROUTES.values() for frm, to in forward_moves(statuses) if frm == status}
-            if len(nexts) == 1:
-                with self.subTest(step=status):
+            with self.subTest(step=status):
+                if len(nexts) == 1:
                     self.assertEqual(key(step.get("next", "")), nexts.pop())
+                elif len(nexts) > 1:
+                    self.assertNotIn("next", step)
+
+    def test_plan_sends_back_to_spec(self):
+        self.assertEqual(key(self.step("plan").get("back", "")), "spec")
 
     def test_steps_that_route_by_route_name_each_routes_next_status(self):
         """A step whose instructions send tickets on by route must cover every route that passes through it,

@@ -1,6 +1,6 @@
 # Delivery protocol
 
-This project runs on a workflow. **The ticket's status is its stage, and moving the status is the handoff.** Entering a status assigns the ticket to that status's handler and starts their run. Your step instructions name the status to move to for each outcome; move there with `multica issue status <ticket> <status>` as the last action of your run.
+This project runs on a workflow. **The ticket's status is its stage, and moving the status is the handoff.** Entering a status assigns the ticket to that status's handler and starts their run. Your step instructions name the status to move to for each outcome; move there with `multica issue status <ticket> <status>` as the last action of your run. Your step instructions are the only authority on where the ticket goes: the workflow's status map may show a `next` status for a step, but that is the board's order, not your route.
 
 Your role instructions use four verbs, and each one is a status move:
 

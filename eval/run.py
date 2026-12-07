@@ -40,18 +40,21 @@ LIMIT_ERRORS = ("usage_limit", "rate_limit", "quota", "insufficient")
 
 # Status moves each route allows. Every route is discussed in Spec and passes the spec gate (Spec Approval).
 SPEC = {("todo", "spec"), ("spec", "spec_approval")}
+# Send-backs (protocol case 4): a wrong spec or a scope change goes back to Spec from Plan or In Progress,
+# a wrong plan goes back to Plan, and an experiment result outside its rule sends Plan back to Spec.
 ROUTES = {
-    "bug": SPEC | {("spec_approval", "in_progress"), ("in_progress", "review"), ("review", "in_review"),
-                   ("review", "in_progress")},
-    "chore": SPEC | {("spec_approval", "in_progress"), ("in_progress", "review"), ("review", "in_review"),
-                     ("review", "in_progress")},
-    "feature": SPEC | {("spec_approval", "plan"), ("plan", "in_progress"), ("in_progress", "review"),
-                       ("in_progress", "spec"), ("review", "acceptance"), ("review", "in_progress"),
-                       ("acceptance", "in_review"), ("acceptance", "in_progress")},
-    "refactor": SPEC | {("spec_approval", "plan"), ("plan", "in_progress"), ("in_progress", "review"),
-                        ("in_progress", "plan"), ("review", "in_review"), ("review", "in_progress")},
-    "investigation": SPEC | {("spec_approval", "plan"), ("plan", "in_review")},
-    "operation": SPEC | {("spec_approval", "in_progress"), ("in_progress", "in_review")},
+    "bug": SPEC | {("spec_approval", "in_progress"), ("in_progress", "review"), ("in_progress", "spec"),
+                   ("review", "in_review"), ("review", "in_progress")},
+    "chore": SPEC | {("spec_approval", "in_progress"), ("in_progress", "review"), ("in_progress", "spec"),
+                     ("review", "in_review"), ("review", "in_progress")},
+    "feature": SPEC | {("spec_approval", "plan"), ("plan", "in_progress"), ("plan", "spec"), ("in_progress", "review"),
+                       ("in_progress", "spec"), ("in_progress", "plan"), ("review", "acceptance"),
+                       ("review", "in_progress"), ("acceptance", "in_review"), ("acceptance", "in_progress")},
+    "refactor": SPEC | {("spec_approval", "plan"), ("plan", "in_progress"), ("plan", "spec"), ("in_progress", "review"),
+                        ("in_progress", "spec"), ("in_progress", "plan"), ("review", "in_review"),
+                        ("review", "in_progress")},
+    "investigation": SPEC | {("spec_approval", "plan"), ("plan", "in_review"), ("plan", "spec")},
+    "operation": SPEC | {("spec_approval", "in_progress"), ("in_progress", "in_review"), ("in_progress", "spec")},
 }
 SPEC_GATE = re.compile(r"\*\*Gate[：:]\s*spec\*\*")
 AUTO_PASS = re.compile(r"\*\*Gate[：:]\s*spec\s*[（(]自動通過[）)]\*\*")

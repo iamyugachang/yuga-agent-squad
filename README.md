@@ -45,7 +45,7 @@ Agents consult those docs when they are unsure how a component behaves at that v
 3. Attach the project's repository. Its `AGENTS.md` must state how to set up, the one command that proves a change works, and how to open a merge request without merging it.
 4. Create a ticket in the project with status Todo and no assignee. The workflow hands it to triage.
 
-The person answers questions the Product Owner asks in a comment, approves a spec by moving the ticket from Spec Approval to Plan, and reviews the pull request when the ticket reaches In Review.
+The person answers questions the Product Owner asks in a comment, approves a spec by moving the ticket from Spec Approval to the route's next status (the Spec Approval step lists them), and reviews the pull request when the ticket reaches In Review.
 
 ## Checking a change
 
