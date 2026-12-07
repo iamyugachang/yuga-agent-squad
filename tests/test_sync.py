@@ -12,7 +12,6 @@ PROPERTY = {"name": "Review mode", "type": "select", "description": "How much th
             "options": ["Auto", "Standard", "Intensive"]}
 VIEW = {"name": "Waiting on me", "scope": "my", "scope_variant": "assigned",
         "statuses": ["Spec Approval", "in_review", "blocked"], "view_mode": "list"}
-KEYS = {"Spec Approval": "spec_approval", "In Review": "in_review", "Blocked": "blocked"}
 
 
 def saved_property(**changes):
@@ -48,16 +47,38 @@ class PropertyDifferences(unittest.TestCase):
         self.assertEqual(sync.property_differences(PROPERTY, reordered), ["options"])
 
 
-class ViewDifferences(unittest.TestCase):
-    def test_same_view_needs_nothing_whatever_the_status_order(self):
-        current = saved_view(query={"statusFilters": ["blocked", "spec_approval", "in_review"]},
-                             display={"viewMode": "list", "cardProperties": []})
-        self.assertEqual(sync.view_differences(VIEW, current, KEYS), [])
+class Views(unittest.TestCase):
+    """A view is created when missing; an existing one is left as the person last saved it."""
 
-    def test_scope_variant_filters_and_layout_are_compared(self):
-        current = saved_view(scope_variant="any", query={"statusFilters": ["in_review"], "priorityFilters": ["high"]},
-                             display={"viewMode": "board"})
-        self.assertEqual(sync.view_differences(VIEW, current, KEYS), ["scope variant", "filters", "layout"])
+    def sync_views(self, saved):
+        calls = []
+
+        def fake(*args):
+            calls.append(args)
+            return saved if args[:2] == ("view", "list") else {"id": "new"}
+
+        original, sync.multica = sync.multica, fake
+        try:
+            run = sync.Sync(True, None, None)
+            with contextlib.redirect_stdout(io.StringIO()):
+                run.views([VIEW])
+        finally:
+            sync.multica = original
+        return run.changes, [c for c in calls if c[1] != "list"]
+
+    def test_missing_view_is_created_with_its_filters_and_layout(self):
+        changes, writes = self.sync_views([])
+        self.assertEqual(changes, 1)
+        self.assertEqual(len(writes), 1)
+        self.assertEqual(writes[0][:2], ("view", "create"))
+        self.assertIn("Waiting on me", writes[0])
+        self.assertEqual([writes[0][i + 1] for i, a in enumerate(writes[0]) if a == "--status"],
+                         ["Spec Approval", "in_review", "blocked"])
+
+    def test_existing_view_is_never_rewritten_even_when_a_person_changed_it(self):
+        edited = saved_view(scope_variant="any", query={"statusFilters": ["in_review"], "priorityFilters": ["high"]},
+                            display={"viewMode": "board"})
+        self.assertEqual(self.sync_views([edited]), (0, []))
 
 
 class AgentInstructions(unittest.TestCase):

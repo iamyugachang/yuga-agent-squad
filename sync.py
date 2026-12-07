@@ -45,18 +45,6 @@ def property_differences(cfg, current):
     ) if differs]
 
 
-def view_differences(cfg, current, keys):
-    """Parts of a saved view that differ from squad.json. `keys` maps status names to status keys.
-    The view must filter on exactly the listed statuses; other display settings are left to the person."""
-    query, display = current.get("query") or {}, current.get("display") or {}
-    statuses = sorted(keys.get(s, s) for s in cfg["statuses"])
-    return [part for part, differs in (
-        ("scope variant", current.get("scope_variant") != cfg["scope_variant"]),
-        ("filters", set(query) - {"statusFilters"} or sorted(query.get("statusFilters") or []) != statuses),
-        ("layout", display.get("viewMode") != cfg["view_mode"]),
-    ) if differs]
-
-
 class Sync:
     def __init__(self, apply, runtime, model):
         self.apply, self.runtime, self.model = apply, runtime, model
@@ -226,20 +214,16 @@ class Sync:
                             "--description", cfg["description"], *options)
 
     def views(self, wanted):
-        keys = {s["name"]: s["key"] for s in multica("issue-status", "list")}
+        """Create each view that is missing. An existing view is never rewritten: a person may have edited it."""
         saved = multica("view", "list")
         for cfg in wanted:
             name = cfg["name"]
-            have = next((v for v in saved if v["name"] == name and v["scope_type"] == cfg["scope"]), None)
+            if any(v["name"] == name and v["scope_type"] == cfg["scope"] for v in saved):
+                continue
             filters = [arg for status in cfg["statuses"] for arg in ("--status", status)]
-            shape = ["--scope-variant", cfg["scope_variant"], *filters, "--view-mode", cfg["view_mode"]]
             summary = f"{cfg['scope']} {cfg['scope_variant']}: {', '.join(cfg['statuses'])}; {cfg['view_mode']}"
-            if not have:
-                self.do(f"create view {name} ({summary})", "view", "create", "--name", name, "--scope", cfg["scope"], *shape)
-            else:
-                parts = view_differences(cfg, have, keys)
-                if parts:
-                    self.do(f"update view {name} ({', '.join(parts)})", "view", "update", have["id"], "--clear-filters", *shape)
+            self.do(f"create view {name} ({summary})", "view", "create", "--name", name, "--scope", cfg["scope"],
+                    "--scope-variant", cfg["scope_variant"], *filters, "--view-mode", cfg["view_mode"])
 
 
 def main():

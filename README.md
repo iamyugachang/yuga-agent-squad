@@ -28,7 +28,7 @@ Needs Python 3 (standard library only), a logged-in `multica` CLI, and workspace
     python3 sync.py                         # show what would change
     python3 sync.py --apply --runtime omp   # make the changes
 
-`--runtime` (and optionally `--model`) is used only when an agent is created. An existing agent keeps its runtime, model and environment variables; set those in the workspace. Agents with the names in `squad.json` have their description and instructions replaced. Files attached to a skill, such as a pack's `checklist.md`, are synced with it. A squad's agent members are made equal to `squad.json`: an agent that is not listed there is removed from the squad. The two select properties (Review mode, Discussion depth) get the description and options in `squad.json`, and the Waiting on me view (my issues assigned to me in Spec Approval, In Review or Blocked, as a list) gets its filters and layout. Nothing else is deleted.
+`--runtime` (and optionally `--model`) is used only when an agent is created. An existing agent keeps its runtime, model and environment variables; set those in the workspace. Agents with the names in `squad.json` have their description and instructions replaced. Files attached to a skill, such as a pack's `checklist.md`, are synced with it. A squad's agent members are made equal to `squad.json`: an agent that is not listed there is removed from the squad. The two select properties (Review mode, Discussion depth) get the description and options in `squad.json`, and the Waiting on me view (my issues assigned to me in Spec Approval, In Review or Blocked, as a list) is created when it is missing; an existing view is left as a person last saved it. Nothing else is deleted.
 
 ## Components and knowledge packs
 
