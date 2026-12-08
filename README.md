@@ -13,8 +13,7 @@ This repository is the single place this configuration is edited. A Multica work
 - `workflow/protocol.md` — the rules every agent follows; `sync.py` appends it to each agent's instructions
 - `workflow/steps/*.md` — what the handler of each status does and where the ticket goes next
 - `workflow/spec-squad.md` — instructions for the Spec squad
-- `skills/*.md` — procedures an agent loads when a ticket needs them
-- `knowledge/<component>/` — knowledge packs: `skill.md` says how to find a component's official docs, and `checklist.md`, attached to the same skill, lists behaviour that differs between versions
+- `skills/*.md` — procedures an agent loads when a ticket needs them, including the knowledge packs: `knowledge-<component>.md` says how to find a component's official docs, and `knowledge-<component>-checklist.md`, attached to the same skill, lists behaviour that differs between versions
 - `eval/tickets/` — fixed tickets for checking a change to the above, one per situation
 - `eval/run.py` — opens those tickets in a project, stands in for the requester, and reports how each one went
 - `sync.py` — applies all of it to the current Multica workspace
@@ -36,7 +35,7 @@ A project's `AGENTS.md` may carry a component table: for each external system th
 
     | Component | Version | Docs path | Conventions file |
 
-Agents consult those docs when they are unsure how a component behaves at that version. A knowledge pack in `knowledge/<component>/` adds directions for finding things in one component's docs and a checklist of behaviour that differs between versions. Packs exist for Airflow, Spark and Trino; a component without one is still worth listing. A project's versions and docs paths go in its own table, never in this repository. `HANDOFF.md` says where each component's docs are upstream.
+Agents consult those docs when they are unsure how a component behaves at that version. A knowledge pack (`skills/knowledge-<component>.md` with its checklist) adds directions for finding things in one component's docs and a checklist of behaviour that differs between versions. Packs exist for Airflow, Spark and Trino; a component without one is still worth listing. A project's versions and docs paths go in its own table, never in this repository. `HANDOFF.md` says where each component's docs are upstream.
 
 ## Using it in a project
 
