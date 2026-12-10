@@ -129,6 +129,8 @@ Everything that needs knowledge of the environment is the local layer, and that 
 
 One exception: `HANDOFF-patrol.md` asks you to build a new mechanism in the local layer and, once it is stable, to prepare a version of it that can leave the environment.
 
+A separate repository, `yuga-knowledge-base`, asks for a knowledge base of how things are done in the environment, which the six agents can read. It does not depend on this repository and changes nothing in it. What it adds on this side is one line in each project's `AGENTS.md`, which is local layer.
+
 ## Requirements that changed
 
 New in this version: `sync.py` creates two select properties and one saved view. It needs `multica property create` (workspace owner or admin), `multica view create` and `multica view list`. It creates the view only when it is missing and never rewrites one you edited. The Planner waits for experiment sub-tickets with `multica issue wakeup create --until-issue`; confirm the CLI has it.
